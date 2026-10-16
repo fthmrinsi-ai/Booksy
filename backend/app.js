@@ -21,11 +21,17 @@ const adminDashboardRoutes = require("./routes/admin/dashboardRoutes");
 
 const path = require("path");
 const app = express();
+const allowedOrigins = [
+  "https://booksy-ten-gules.vercel.app",
+  "http://localhost:5173",
+];
 
 app.use(
   cors({
-    origin: process.env.CLIENT_URL,
+    origin: allowedOrigins,
     credentials: true,
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"],
   }),
 );
 app.use("/uploads", express.static(path.join(__dirname, "uploads")));
