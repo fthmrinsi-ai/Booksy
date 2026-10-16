@@ -1,0 +1,265 @@
+/* ================================
+   ADMIN AUTH PAGE
+================================ */
+
+.admin-auth-page {
+  min-height: 100vh;
+  width: 100%;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  background: #ebe8e0;
+
+  padding: 32px 20px;
+
+  box-sizing: border-box;
+
+  font-family: Georgia, "Times New Roman", serif;
+}
+
+
+/* ================================
+   MAIN CARD
+================================ */
+
+.admin-auth-card {
+  width: 100%;
+  max-width: 858px;
+  min-height: 596px;
+
+  display: flex;
+
+  background: #ffffff;
+
+  border-radius: 16px;
+
+  overflow: hidden;
+
+  box-shadow:
+    0 18px 35px rgba(31, 54, 43, 0.12);
+
+  position: relative;
+}
+
+
+/* ================================
+   LEFT PANEL
+================================ */
+
+.admin-auth-left {
+  width: 42%;
+
+  background:
+    radial-gradient(
+      circle at 30% 85%,
+      rgba(52, 91, 70, 0.35),
+      transparent 35%
+    ),
+    #173c2a;
+
+  color: #ffffff;
+
+  padding: 30px 22px;
+
+  display: flex;
+  flex-direction: column;
+
+  box-sizing: border-box;
+}
+
+
+/* ================================
+   BRAND
+================================ */
+
+.admin-brand {
+  display: flex;
+  align-items: center;
+
+  gap: 7px;
+
+  font-size: 30px;
+  font-weight: 500;
+
+  color: #ffffff;
+}
+
+.brand-book {
+  font-size: 18px;
+}
+
+
+/* ================================
+   LEFT CONTENT
+================================ */
+
+.admin-left-content {
+  margin-top: auto;
+  margin-bottom: auto;
+}
+
+.admin-left-content h1 {
+  margin: 0 0 9px;
+
+  font-size: 27px;
+
+  line-height: 1.05;
+
+  font-weight: 500;
+
+  color: #ffffff;
+}
+
+.admin-left-content p {
+  margin: 0;
+
+  max-width: 155px;
+
+  font-family: Arial, sans-serif;
+
+  font-size: 13px;
+
+  line-height: 1.5;
+
+  color: rgba(255, 255, 255, 0.58);
+}
+
+
+/* ================================
+   LOCK ICON
+================================ */
+
+.admin-lock {
+  width: 25px;
+  height: 25px;
+
+  border-radius: 7px;
+
+  background: rgba(255, 255, 255, 0.11);
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  margin-top: 18px;
+  margin-bottom: 8px;
+
+  font-size: 19px;
+}
+
+
+/* ================================
+   RIGHT PANEL
+================================ */
+
+.admin-auth-right {
+  width: 58%;
+
+  background: #ffffff;
+
+  display: flex;
+  align-items: center;
+
+  padding: 30px 25px;
+
+  box-sizing: border-box;
+}
+
+
+/* ================================
+   CONTENT
+================================ */
+
+.admin-auth-content {
+  width: 100%;
+}
+
+.admin-auth-content h2 {
+  margin: 0;
+
+  font-size: 27px;
+
+  line-height: 1.15;
+
+  font-weight: 500;
+
+  color: #1c1c1c;
+}
+
+.admin-auth-description {
+  margin: 4px 0 14px;
+
+  font-family: Arial, sans-serif;
+
+  font-size: 14px;
+
+  color: #777;
+
+  line-height: 1.4;
+}
+
+
+/* ================================
+   RESPONSIVE
+================================ */
+
+@media (max-width: 650px) {
+
+  .admin-auth-page {
+    padding: 20px 15px;
+  }
+
+  .admin-auth-card {
+    max-width: 430px;
+
+    flex-direction: column;
+  }
+
+  .admin-auth-left {
+    width: 100%;
+
+    min-height: 180px;
+
+    padding: 28px;
+  }
+
+  .admin-left-content {
+    margin-top: 35px;
+  }
+
+  .admin-left-content h1 {
+    font-size: 24px;
+  }
+
+  .admin-left-content p {
+    max-width: 260px;
+
+    font-size: 10px;
+  }
+
+  .admin-auth-right {
+    width: 100%;
+
+    padding: 30px;
+  }
+}
+
+
+@media (max-width: 400px) {
+
+  .admin-auth-left {
+    padding: 23px;
+  }
+
+  .admin-auth-right {
+    padding: 25px 22px;
+  }
+
+  .admin-auth-footer {
+    font-size: 2px;
+    
+  }
+}

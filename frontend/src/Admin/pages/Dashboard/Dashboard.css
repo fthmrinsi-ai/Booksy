@@ -1,0 +1,493 @@
+/* =====================================================
+   DASHBOARD
+===================================================== */
+
+.admin-dashboard {
+  min-height: 100vh;
+  background: #fafaf8;
+}
+
+/* =====================================================
+   DASHBOARD CONTENT
+   Same positioning as Products / Categories / Inventory
+===================================================== */
+
+.dashboard-content {
+  margin-left: 240px;
+  margin-top: 64px;
+
+  min-height: calc(100vh - 64px);
+
+  padding: 30px 32px;
+
+  box-sizing: border-box;
+
+  background: #fafaf8;
+  color: #222;
+}
+
+/* =====================================================
+   HEADER
+===================================================== */
+
+.dashboard-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+
+  margin-bottom: 22px;
+}
+
+.dashboard-header h1 {
+  margin: 0;
+
+  font-size: 32px;
+  line-height: 1.2;
+
+  font-weight: 700;
+  color: #17202a;
+}
+
+.dashboard-header p {
+  margin: 5px 0 0;
+
+  font-size: 13px;
+  color: #6b7280;
+}
+
+.dashboard-date {
+  margin-top: 3px;
+
+  font-size: 12px;
+  color: #555;
+}
+
+/* =====================================================
+   STAT CARDS
+===================================================== */
+
+.dashboard-stats {
+  display: grid;
+
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+
+  gap: 12px;
+
+  margin-bottom: 30px;
+}
+
+.dashboard-stat-card {
+  background: #fff;
+
+  border: 1px solid #e6e6e2;
+
+  border-radius: 10px;
+
+  padding: 13px 14px;
+
+  min-height: 82px;
+
+  box-sizing: border-box;
+}
+
+.stat-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  margin-bottom: 8px;
+}
+
+.stat-icon {
+  width: 23px;
+  height: 23px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border: 1px solid #e3e5e2;
+
+  border-radius: 50%;
+
+  font-size: 12px;
+  color: #626a65;
+}
+
+.stat-change {
+  padding: 4px 7px;
+
+  border-radius: 3px;
+
+  font-size: 10px;
+}
+
+.stat-change.positive {
+  background: #e4f7ee;
+  color: #079455;
+}
+
+.stat-change.negative {
+  background: #fdecec;
+  color: #e85c5c;
+}
+
+.dashboard-stat-card p {
+  margin: 0 0 2px;
+
+  font-size: 11px;
+  color: #6b7280;
+}
+
+.dashboard-stat-card h2 {
+  margin: 0;
+
+  font-size: 19px;
+  line-height: 1.2;
+
+  color: #111827;
+}
+
+/* =====================================================
+   MAIN GRID
+===================================================== */
+
+.dashboard-main-grid {
+  display: grid;
+
+  grid-template-columns: minmax(0, 1fr) 250px;
+
+  gap: 25px;
+
+  align-items: start;
+}
+
+/* =====================================================
+   SECTION HEADINGS
+===================================================== */
+
+.section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  margin-bottom: 10px;
+}
+
+.section-heading h2 {
+  margin: 0;
+
+  font-size: 21px;
+  font-weight: 700;
+
+  color: #17202a;
+}
+
+.section-heading button {
+  border: none;
+  background: transparent;
+
+  padding: 0;
+
+  font-size: 11px;
+  color: #555;
+
+  cursor: pointer;
+}
+
+.section-heading button:hover {
+  color: #047857;
+}
+
+/* =====================================================
+   RECENT ORDERS
+===================================================== */
+
+.recent-orders {
+  min-width: 0;
+}
+
+.orders-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.orders-table {
+  width: 100%;
+
+  border-collapse: collapse;
+
+  background: transparent;
+}
+
+.orders-table th {
+  text-align: left;
+
+  padding: 0 0 8px;
+
+  border-bottom: 1px solid #e5e5e5;
+
+  font-size: 12px;
+  font-weight: 400;
+
+  color: #777;
+}
+
+.orders-table td {
+  padding: 10px 0;
+
+  border-bottom: 1px solid #e9e9e9;
+
+  font-size: 12px;
+
+  color: #3f3f3f;
+
+  white-space: nowrap;
+}
+
+.orders-table th:not(:last-child),
+.orders-table td:not(:last-child) {
+  padding-right: 20px;
+}
+
+.order-price {
+  font-weight: 700;
+  color: #111;
+}
+
+.order-status {
+  display: inline-block;
+
+  padding: 4px 7px;
+
+  border-radius: 3px;
+
+  font-size: 10px;
+}
+
+.order-status.delivered {
+  background: #e4f7ee;
+  color: #079455;
+}
+
+.order-status.processing {
+  background: #e7efff;
+  color: #5279d9;
+}
+
+.order-status.shipped {
+  background: #f0e3ff;
+  color: #984ed8;
+}
+
+.order-status.pending {
+  background: #fff0df;
+  color: #f08324;
+}
+
+/* =====================================================
+   RIGHT SIDE
+===================================================== */
+
+.dashboard-right {
+  min-width: 0;
+}
+
+/* =====================================================
+   TOP SELLING
+===================================================== */
+
+.top-selling {
+  margin-bottom: 26px;
+}
+
+.selling-item {
+  margin-bottom: 11px;
+}
+
+.selling-bar {
+  height: 18px;
+
+  background: #dedbd3;
+
+  border-radius: 5px;
+
+  overflow: hidden;
+}
+
+.selling-bar span {
+  display: block;
+
+  height: 100%;
+
+  background: #48a6df;
+
+  border-radius: 4px;
+}
+
+/* =====================================================
+   LOW STOCK
+===================================================== */
+
+.low-stock h2 {
+  margin: 0 0 12px;
+
+  font-size: 14px;
+
+  color: #222;
+}
+
+.low-stock-item {
+  position: relative;
+
+  margin-bottom: 12px;
+
+  padding-right: 55px;
+}
+
+.low-stock-item strong {
+  display: block;
+
+  font-size: 12px;
+  font-weight: 600;
+
+  color: #303030;
+}
+
+.low-stock-item span {
+  position: absolute;
+
+  right: 0;
+  top: 0;
+
+  font-size: 10px;
+
+  color: #f07823;
+}
+
+.low-stock-item small {
+  display: block;
+
+  margin-top: 2px;
+
+  font-size: 9px;
+
+  color: #888;
+}
+
+/* =====================================================
+   RESPONSIVE
+===================================================== */
+
+@media (max-width: 1100px) {
+  .dashboard-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .dashboard-main-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .dashboard-right {
+    display: grid;
+
+    grid-template-columns: 1fr 1fr;
+
+    gap: 25px;
+  }
+}
+
+@media (max-width: 800px) {
+  .dashboard-content {
+    margin-left: 0;
+
+    padding: 25px 20px;
+  }
+
+  .dashboard-header {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .dashboard-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .dashboard-right {
+    display: block;
+  }
+}
+
+.dashboard-error {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+  padding: 12px 15px;
+  border: 1px solid #f2caca;
+  border-radius: 8px;
+  background: #fff0f0;
+  color: #b42318;
+  font-size: 13px;
+}
+
+.dashboard-error button {
+  border: 0;
+  border-radius: 5px;
+  padding: 7px 12px;
+  background: #b42318;
+  color: #fff;
+  cursor: pointer;
+}
+
+.dashboard-message {
+  margin: 10px 0;
+  color: #777;
+  font-size: 12px;
+}
+
+.selling-book-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+  font-size: 11px;
+}
+
+.selling-book-info span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #303030;
+}
+
+.selling-book-info small {
+  flex-shrink: 0;
+  color: #777;
+}
+
+.dashboard-order-products {
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.order-status.cancelled {
+  background: #fdecec;
+  color: #c0392b;
+}
+
+@media (max-width: 600px) {
+  .dashboard-error {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .orders-table th:not(:last-child),
+  .orders-table td:not(:last-child) {
+    padding-right: 12px;
+  }
+}

@@ -1,0 +1,714 @@
+/* =====================================
+   USERS PAGE
+===================================== */
+
+.admin-users-page {
+  min-height: 100vh;
+
+  background: #fafaf8;
+}
+
+/* =====================================
+   MAIN
+===================================== */
+.delete-popup-overlay {
+  position: fixed;
+  inset: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: rgba(0, 0, 0, 0.45);
+
+  z-index: 9999;
+}
+
+.delete-popup {
+  width: 360px;
+  background: #ffffff;
+  border-radius: 10px;
+  padding: 28px;
+
+  text-align: center;
+
+  box-shadow: 0 10px 35px rgba(0, 0, 0, 0.2);
+}
+
+.delete-popup-icon {
+  width: 45px;
+  height: 45px;
+
+  margin: 0 auto 12px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 50%;
+
+  background: #e8f7ee;
+  color: #205b2c;
+
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.delete-popup h3 {
+  margin: 0 0 8px;
+
+  font-size: 20px;
+  color: #222;
+}
+
+.delete-popup p {
+  margin: 0 0 20px;
+
+  font-size: 14px;
+  color: #666;
+}
+
+.delete-popup button {
+  min-width: 90px;
+
+  padding: 9px 24px;
+
+  border: none;
+  border-radius: 20px;
+
+  background: #205b2c;
+  color: #ffffff;
+
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.delete-popup button:hover {
+  background: #17451f;
+}
+.users-main {
+  margin-left: 248px;
+
+  padding-top: 83px;
+
+  min-height: 100vh;
+
+  box-sizing: border-box;
+
+  padding-left: 18px;
+  padding-right: 18px;
+
+  background: #fafaf8;
+}
+
+/* =====================================
+   HEADER
+===================================== */
+
+.users-header {
+  display: flex;
+
+  justify-content: space-between;
+
+  align-items: flex-start;
+
+  padding-top: 21px;
+
+  margin-bottom: 17px;
+}
+
+.users-header h1 {
+  margin: 0 0 5px;
+
+  font-family: Arial, sans-serif;
+
+  font-size: 30px;
+
+  font-weight: 700;
+
+  color: #222522;
+}
+
+.users-header p {
+  margin: 0;
+
+  font-family: Arial, sans-serif;
+
+  font-size: 13px;
+
+  color: #666a65;
+}
+
+/* =====================================
+   ACTIONS
+===================================== */
+.users-actions {
+  display: flex;
+
+  align-items: center;
+
+  gap: 10px;
+
+  padding-top: 4px;
+}
+
+.user-action-btn {
+  height: 25px;
+
+  padding: 0 11px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 5px;
+
+  border-radius: 5px;
+
+  font-family: Arial, sans-serif;
+
+  font-size: 13px;
+
+  cursor: pointer;
+}
+/* ACTION BUTTONS */
+.user-action-buttons {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Common style for all buttons */
+.user-action-buttons button {
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 16px;
+  background: #ffffff;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: 0.2s ease;
+}
+
+/* View Details */
+.view-user-btn {
+  border: 1px solid #205b2c;
+  color: #205b2c;
+}
+
+.view-user-btn:hover {
+  background: #e8f7ee;
+}
+
+/* Block */
+.block-user-btn {
+  border: 1px solid #d97706;
+  color: #d97706;
+}
+
+.block-user-btn:hover {
+  background: #fff7ed;
+}
+
+/* Unblock */
+.unblock-user-btn {
+  border: 1px solid #205b2c;
+  color: #205b2c;
+}
+
+.unblock-user-btn:hover {
+  background: #e8f7ee;
+}
+
+/* Delete */
+.delete-user-btn {
+  border: 1px solid #dc2626;
+  color: #dc2626;
+}
+
+.delete-user-btn:hover {
+  background: #fef2f2;
+}
+.filter-btn {
+  background: #ffffff;
+
+  border: 1px solid #dedfd9;
+
+  color: #454944;
+}
+
+.add-user-btn {
+  background: #315e3b;
+
+  border: 1px solid #315e3b;
+
+  color: #ffffff;
+}
+
+.export-btn {
+  background: #ffffff;
+
+  border: 1px solid #dedfd9;
+
+  color: #454944;
+}
+
+.user-action-btn:hover {
+  opacity: 0.85;
+}
+
+/* =====================================
+   SEARCH
+===================================== */
+
+.users-search-wrapper {
+  display: none;
+}
+
+/* =====================================
+   TABLE CONTAINER
+===================================== */
+
+.users-table-container {
+  width: 100%;
+
+  background: #ffffff;
+
+  border: 1px solid #dcded8;
+
+  border-radius: 8px;
+
+  overflow: hidden;
+}
+
+/* =====================================
+   TABLE
+===================================== */
+
+.users-table {
+  width: 100%;
+
+  border-collapse: collapse;
+
+  table-layout: fixed;
+}
+
+.users-table thead {
+  background: #f4f5f1;
+}
+
+.users-table th {
+  height: 29px;
+
+  padding: 0 14px;
+
+  text-align: left;
+
+  border-bottom: 1px solid #dedfd9;
+
+  font-family: Arial, sans-serif;
+
+  font-size: 14px;
+
+  font-weight: 600;
+
+  letter-spacing: 0.2px;
+
+  color: #4f534e;
+}
+
+/* =====================================
+   COLUMN WIDTHS
+===================================== */
+
+.users-table th:nth-child(1) {
+  width: 22%;
+}
+
+.users-table th:nth-child(2) {
+  width: 25%;
+}
+
+.users-table th:nth-child(3) {
+  width: 10%;
+}
+
+.users-table th:nth-child(4) {
+  width: 11%;
+}
+
+.users-table th:nth-child(5) {
+  width: 12%;
+}
+
+.users-table th:nth-child(6) {
+  width: 20%;
+}
+
+/* =====================================
+   ROW
+===================================== */
+
+.users-table tbody tr {
+  height: 43px;
+
+  border-bottom: 1px solid #e5e6e1;
+}
+
+.users-table tbody tr:last-child {
+  border-bottom: none;
+}
+
+.users-table td {
+  padding: 5px 14px;
+
+  font-family: Arial, sans-serif;
+
+  font-size: 14px;
+
+  color: #353936;
+
+  vertical-align: middle;
+}
+
+/* =====================================
+   USER
+===================================== */
+
+.user-info {
+  display: flex;
+
+  align-items: center;
+
+  gap: 8px;
+}
+
+.user-avatar {
+  width: 45px;
+  height: 45px;
+
+  flex-shrink: 0;
+
+  border-radius: 50%;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: #dbe2dc;
+
+  color: #315e3b;
+
+  font-family: Arial, sans-serif;
+
+  font-size: 14px;
+
+  font-weight: 700;
+}
+
+.user-name {
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 2px;
+}
+
+.user-name strong {
+  font-family: Arial, sans-serif;
+
+  font-size: 14px;
+
+  font-weight: 600;
+
+  color: #292c2a;
+}
+
+.user-name span {
+  font-family: Arial, sans-serif;
+
+  font-size: 11px;
+
+  color: #7f837e;
+}
+
+.user-action-buttons {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.delete-user-btn {
+  height: 19px;
+
+  padding: 0 9px;
+
+  border-radius: 9px;
+
+  background: #ffffff;
+
+  border: 1px solid #d9534f;
+
+  color: #d9534f;
+
+  font-family: Arial, sans-serif;
+
+  font-size: 14px;
+
+  cursor: pointer;
+}
+
+.delete-user-btn:hover {
+  background: #d9534f;
+  color: #ffffff;
+}
+/* =====================================
+   CONTACT
+===================================== */
+
+.contact-info {
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 2px;
+}
+
+.contact-info span {
+  font-size: 13px;
+
+  color: #393d3a;
+}
+
+.contact-info small {
+  font-size: 11px;
+
+  color: #858984;
+}
+
+/* =====================================
+   SPENT
+===================================== */
+
+.spent-value {
+  font-size: 13px;
+
+  color: #292c2a;
+}
+
+/* =====================================
+   STATUS
+===================================== */
+
+.user-status {
+  display: inline-flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  min-width: 37px;
+
+  height: 15px;
+
+  padding: 0 7px;
+
+  border-radius: 10px;
+
+  font-family: Arial, sans-serif;
+
+  font-size: 12px;
+}
+
+.user-status.active {
+  background: #e2eae3;
+
+  border: 1px solid #ccd9ce;
+
+  color: #3d6248;
+}
+
+.user-status.blocked {
+  background: #ffe5e3;
+
+  border: 1px solid #ff7770;
+
+  color: #dc3732;
+}
+
+/* =====================================
+   JOINED
+===================================== */
+
+.joined-date {
+  font-size: 12px;
+
+  color: #515551;
+}
+
+/* =====================================
+   VIEW DETAILS
+===================================== */
+
+.view-user-btn {
+  height: 18px;
+
+  padding: 0 10px;
+
+  border-radius: 9px;
+
+  background: #ffffff;
+
+  border: 1px solid #315e3b;
+
+  color: #315e3b;
+
+  font-family: Arial, sans-serif;
+
+  font-size: 11px;
+
+  cursor: pointer;
+}
+
+.view-user-btn:hover {
+  background: #315e3b;
+
+  color: #ffffff;
+}
+
+.mobile-more {
+  display: none;
+}
+
+/* =====================================
+   PAGINATION
+===================================== */
+
+.users-pagination {
+  height: 44px;
+
+  padding: 0 14px;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: space-between;
+
+  box-sizing: border-box;
+}
+
+.users-pagination > span {
+  font-family: Arial, sans-serif;
+
+  font-size: 11px;
+
+  color: #575b56;
+}
+
+.pagination-buttons {
+  display: flex;
+
+  align-items: center;
+}
+
+.pagination-buttons button {
+  width: 28px;
+  height: 25px;
+
+  border: 1px solid #dedfd9;
+
+  border-right: none;
+
+  background: #ffffff;
+
+  font-family: Arial, sans-serif;
+
+  font-size: 12px;
+
+  color: #444844;
+
+  cursor: pointer;
+}
+
+.pagination-buttons button:first-child {
+  border-radius: 5px 0 0 5px;
+}
+
+.pagination-buttons button:last-child {
+  border-right: 1px solid #dedfd9;
+
+  border-radius: 0 5px 5px 0;
+}
+
+.pagination-buttons .pagination-active {
+  background: #315e3b;
+
+  border-color: #315e3b;
+
+  color: #ffffff;
+}
+
+/* =====================================
+   EMPTY
+===================================== */
+
+.no-users {
+  padding: 35px;
+
+  text-align: center;
+
+  font-family: Arial, sans-serif;
+
+  font-size: 12px;
+
+  color: #777;
+}
+
+/* =====================================
+   RESPONSIVE
+===================================== */
+
+@media (max-width: 900px) {
+  .users-main {
+    margin-left: 65px;
+  }
+
+  .users-header {
+    flex-direction: column;
+
+    gap: 15px;
+  }
+
+  .users-actions {
+    align-self: flex-end;
+  }
+
+  .users-table {
+    min-width: 700px;
+  }
+
+  .users-table-container {
+    overflow-x: auto;
+  }
+}
+
+@media (max-width: 600px) {
+  .users-main {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .users-actions {
+    align-self: stretch;
+  }
+
+  .user-action-btn {
+    flex: 1;
+  }
+
+  .users-pagination {
+    min-width: 700px;
+  }
+}

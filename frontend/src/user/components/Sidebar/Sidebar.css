@@ -1,0 +1,135 @@
+/* BOOKSY — REUSABLE PROFILE SIDEBAR */
+
+.profile-sidebar {
+  width: 250px;
+  min-width: 0;
+  padding: 18px 12px;
+  border: 1px solid #e4dac7;
+  border-radius: 15px;
+  background: #eee7d7;
+  box-shadow: none;
+  color: #183428;
+  box-sizing: border-box;
+}
+
+.profile-sidebar *,
+.profile-sidebar *::before,
+.profile-sidebar *::after {
+  box-sizing: border-box;
+}
+
+.profile-sidebar-user {
+  padding: 0 8px 18px;
+  border-bottom: 0;
+  text-align: center;
+}
+
+.profile-sidebar-avatar {
+  width: 100px;
+  height: 100px;
+  margin: 0 auto 10px;
+  border: 3px solid #f8f1df;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #103b2b, #b79a60);
+  color: #fffaf0;
+  font-size: 34px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.profile-sidebar-user h3 {
+  color: #183428;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 20px;
+  font-weight: 400;
+  margin: 0;
+}
+
+.profile-sidebar-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 10px;
+}
+
+.profile-sidebar-item {
+  display: flex;
+  align-items: center;
+  min-height: 45px;
+  padding: 11px 12px;
+  gap: 11px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #183428;
+  font-size: 13px;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+}
+
+.profile-sidebar-item svg {
+  width: 19px;
+  height: 19px;
+  flex-shrink: 0;
+}
+
+.profile-sidebar-item.active,
+.profile-sidebar-item.active:hover {
+  background: #103b2b;
+  color: #fffaf0;
+}
+
+.profile-sidebar-item:hover {
+  background: #dedfce;
+  color: #103b2b;
+}
+
+.logout-item {
+  margin-top: 5px;
+  border-top: 1px solid #d8ceba;
+  border-radius: 0 0 8px 8px;
+}
+
+.profile-sidebar-quote {
+  margin-top: 25px;
+  padding: 14px 8px;
+  background: transparent;
+  text-align: center;
+}
+
+.profile-sidebar-quote p {
+  color: #64533e;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 17px;
+  line-height: 1.5;
+}
+
+.profile-sidebar-quote span {
+  color: #857760;
+  font-size: 9px;
+  letter-spacing: 1.3px;
+}
+
+@media (max-width: 760px) {
+  .profile-sidebar-menu {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px;
+  }
+
+  .profile-sidebar-quote {
+    display: none;
+  }
+}
+
+@media (max-width: 420px) {
+  .profile-sidebar-item {
+    padding-inline: 8px;
+    font-size: 12px;
+  }
+}

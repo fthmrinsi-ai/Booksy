@@ -1,0 +1,368 @@
+/* Main category page */
+
+.categories-content {
+  flex: 1;
+  min-width: 0;
+  max-width: 1900px;
+  padding: 30px 30px;
+  margin-left: 250px;
+  margin-top: 64px;
+  min-height: calc(100vh - 64px);
+  box-sizing: border-box;
+  background: #fafaf8;
+}
+
+.category-icon {
+  width: 50px;
+  height: 50px;
+  border-radius: 10px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f1f1f1;
+  flex-shrink: 0;
+}
+
+.category-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+/* Header */
+.categories-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 22px;
+}
+
+.categories-header h1 {
+  margin: 0;
+  font-size: 29px;
+  line-height: 1.2;
+  font-weight: 600;
+  color: #222;
+}
+
+.categories-header p {
+  margin: 10px 0 0;
+  font-size: 13px;
+  color: #777;
+}
+
+/* Search bar */
+.category-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  margin-bottom: 0;
+  padding: 10px;
+  border: 1px solid #d9ddd7;
+  border-bottom: none;
+  border-radius: 8px 8px 0 0;
+  background: #fff;
+}
+
+.category-search-box {
+  width: 320px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px;
+  background: #fff;
+  border: 1px solid #d9ddd7;
+  border-radius: 5px;
+  box-sizing: border-box;
+}
+
+.category-search-box:focus-within {
+  border-color: #205b2c;
+}
+
+.category-search-icon {
+  color: #777;
+  font-size: 18px;
+  line-height: 1;
+}
+.category-search {
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 12px;
+  color: #333;
+}
+
+.category-search::placeholder {
+  color: #92978f;
+}
+
+/* Pagination */
+.category-pagination {
+  min-height: 48px;
+  padding: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  border-top: 1px solid #e1e3df;
+  box-sizing: border-box;
+}
+
+.category-pagination-info {
+  color: #2b2c2a;
+  font-size: 12px;
+}
+
+.category-pagination-controls {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.category-pagination-controls button {
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #d9ddd7;
+  border-radius: 5px;
+  background: #205b2c;
+  color: #6e6767 !important;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.category-pagination-controls button:hover:not(:disabled) {
+  border-color: #205b2c;
+  color: #205b2c;
+}
+
+.category-pagination-controls button:disabled {
+  color: #aeb3ac;
+  background: #fafbf9;
+  cursor: not-allowed;
+}
+
+.category-pagination-controls .category-page-number {
+  background: #205b2c;
+  color: #fff;
+  border-color: #205b2c;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* Add Category button */
+.add-category-btn {
+  border: none;
+  background: #205b2c;
+  color: #fff;
+  padding: 10px 18px;
+  border-radius: 20px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.add-category-btn:hover {
+  background: #17451f;
+}
+
+/* Error */
+.category-error {
+  margin-bottom: 15px;
+  padding: 10px 14px;
+  background: #fff0f0;
+  border-radius: 5px;
+  color: #c0392b;
+  font-size: 12px;
+}
+
+/* Table card */
+.category-table-card {
+  width: 100%;
+  background: #fff;
+  border: 1px solid #d9ddd7;
+  border-radius: 0 0 8px 8px;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+/* Table */
+.category-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+/* Table heading */
+.category-table th {
+  height: 42px;
+  padding: 0 16px;
+  text-align: left;
+  background: #f4f5f1;
+  border-bottom: 1px solid #d9ddd7;
+
+  color: #555;
+  font-size: 14px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* Column widths */
+.category-table th:nth-child(1) {
+  width: 40%;
+}
+
+.category-table th:nth-child(2) {
+  width: 22%;
+}
+
+.category-table th:nth-child(3) {
+  width: 20%;
+}
+
+.category-table th:nth-child(4) {
+  width: 18%;
+}
+
+/* Table rows */
+.category-table td {
+  height: 68px;
+  padding: 0 16px;
+  border-bottom: 1px solid #e1e3df;
+
+  color: #444;
+  font-size: 12px;
+  vertical-align: middle;
+}
+
+.category-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* Category name */
+.category-name {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.category-name span {
+  color: #222;
+  font-size: 15px;
+}
+
+/* Status */
+.category-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+
+  padding: 4px 9px;
+
+  border-radius: 12px;
+
+  font-size: 13px;
+  line-height: 1;
+}
+
+.category-status.active {
+  background: #e2ebe2;
+  color: #315c3b;
+}
+
+.category-status.inactive {
+  background: #eeeeeb;
+  color: #777;
+}
+
+/* Status dot */
+.status-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* Actions */
+.category-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.category-actions button {
+  width: 26px;
+  height: 26px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border: none;
+  background: transparent;
+
+  color: #555;
+
+  cursor: pointer;
+  font-size: 18px;
+  border-radius: 4px;
+}
+
+.category-actions button:hover {
+  background: #f0f2ed;
+}
+
+.delete-btn:hover {
+  color: #b33a3a !important;
+}
+
+/* Loading / empty */
+.category-message {
+  padding: 70px 20px;
+  text-align: center;
+  color: #777;
+}
+
+.category-message h3 {
+  margin: 0 0 7px;
+  color: #333;
+  font-size: 16px;
+}
+
+.category-message p {
+  margin: 0;
+  font-size: 14px;
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+  .categories-content {
+    margin-left: 200px;
+    padding: 25px 20px;
+  }
+}
+
+@media (max-width: 700px) {
+  .categories-content {
+    margin-left: 0;
+    padding: 20px;
+  }
+
+  .category-table {
+    min-width: 650px;
+  }
+
+  .category-table-card {
+    overflow-x: auto;
+  }
+}

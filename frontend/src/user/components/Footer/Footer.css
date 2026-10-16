@@ -1,0 +1,257 @@
+/* =====================================================
+   BOOKSY FOOTER
+===================================================== */
+
+.booksy-footer {
+  width: 100%;
+  background: #092b20;
+  border-top: 1px solid rgba(40, 55, 44, 0.08);
+  color: #f6f1e7;
+  box-sizing: border-box;
+}
+
+/* =====================================================
+   FOOTER CONTAINER
+===================================================== */
+
+.booksy-footer-container {
+  width: 100%;
+  max-width: 1800px;
+  margin: 0 auto;
+  padding: 25px 30px 20px;
+  display: grid;
+  grid-template-columns: 2.2fr 1fr 1.3fr 1fr;
+  gap: 35px;
+  align-items: start;
+  box-sizing: border-box;
+}
+
+/* =====================================================
+   BRAND
+===================================================== */
+
+.booksy-footer-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.booksy-footer-brand img {
+  width: 155px;
+  height: auto;
+  display: block;
+  margin-bottom: 8px;
+}
+
+.booksy-footer-brand p {
+  width: 270px;
+  max-width: 100%;
+  margin: 0;
+  color: #c4c8bd;
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+/* =====================================================
+   SOCIAL ICONS
+===================================================== */
+
+.booksy-social-icons {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.booksy-social-icons a {
+  width: 27px;
+  height: 27px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #e7e8dd;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(220, 226, 213, 0.18);
+  border-radius: 50%;
+  text-decoration: none;
+  font-size: 13px;
+  transition: 0.25s ease;
+}
+
+.booksy-social-icons a:hover {
+  color: #092b20;
+  background: #e1d2b8;
+  border-color: #e1d2b8;
+}
+
+/* =====================================================
+   FOOTER COLUMNS
+===================================================== */
+
+.booksy-footer-column {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.booksy-footer-column h4 {
+  margin: 0 0 3px;
+  color: #e8d2a5;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 1px;
+}
+
+.booksy-footer-column a {
+  color: #c4c8bd;
+  font-size: 12px;
+  line-height: 1.4;
+  text-decoration: none;
+  transition: 0.2s ease;
+}
+
+.booksy-footer-column a:hover {
+  color: #ffffff;
+  transform: translateX(2px);
+}
+
+/* =====================================================
+   FOOTER BOTTOM
+===================================================== */
+
+.booksy-footer-bottom {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 10px 30px;
+  border-top: 1px solid rgba(220, 226, 213, 0.15);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: #bfc6ba;
+  font-size: 11px;
+  box-sizing: border-box;
+}
+
+.booksy-footer-bottom p {
+  margin: 0;
+}
+
+.booksy-footer-bottom div {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.booksy-footer-bottom a {
+  color: #bfc6ba;
+  text-decoration: none;
+  transition: 0.2s ease;
+}
+
+.booksy-footer-bottom a:hover {
+  color: #ffffff;
+}
+
+/* =====================================================
+   TABLET
+===================================================== */
+
+@media (max-width: 1000px) {
+  .booksy-footer-container {
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 25px;
+    padding: 25px 25px 20px;
+  }
+
+  .booksy-footer-brand p {
+    width: 250px;
+  }
+}
+
+/* =====================================================
+   MOBILE
+===================================================== */
+
+@media (max-width: 650px) {
+  .booksy-footer-container {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px 20px;
+    padding: 25px 20px 18px;
+  }
+
+  .booksy-footer-brand {
+    grid-column: 1 / -1;
+  }
+
+  .booksy-footer-brand img {
+    width: 135px;
+  }
+
+  .booksy-footer-brand p {
+    width: 280px;
+    font-size: 12px;
+  }
+
+  .booksy-social-icons {
+    margin-top: 10px;
+  }
+
+  .booksy-footer-column {
+    gap: 7px;
+  }
+
+  .booksy-footer-column h4 {
+    font-size: 11px;
+  }
+
+  .booksy-footer-column a {
+    font-size: 11px;
+  }
+
+  .booksy-footer-bottom {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 20px;
+  }
+
+  .booksy-footer-bottom div {
+    flex-wrap: wrap;
+    gap: 10px 15px;
+  }
+}
+
+/* =====================================================
+   SMALL MOBILE
+===================================================== */
+
+@media (max-width: 380px) {
+  .booksy-footer-container {
+    gap: 20px 12px;
+    padding: 22px 15px 16px;
+  }
+
+  .booksy-footer-brand img {
+    width: 120px;
+  }
+
+  .booksy-footer-brand p {
+    width: 240px;
+    font-size: 11px;
+  }
+
+  .booksy-footer-column h4 {
+    font-size: 10px;
+  }
+
+  .booksy-footer-column a {
+    font-size: 10px;
+  }
+
+  .booksy-footer-bottom {
+    padding: 12px 15px;
+  }
+}

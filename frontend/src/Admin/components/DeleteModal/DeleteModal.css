@@ -1,0 +1,101 @@
+.delete-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  z-index: 9999;
+}
+
+.delete-modal {
+  width: 100%;
+  max-width: 420px;
+  padding: 30px;
+  background: #fff;
+  border-radius: 12px;
+  text-align: center;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.2);
+  box-sizing: border-box;
+}
+
+.delete-modal-icon {
+  width: 54px;
+  height: 54px;
+  margin: 0 auto 18px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 30px;
+  font-weight: 700;
+}
+
+.delete-modal-icon.warning {
+  color: #c62828;
+  background: #fdeaea;
+  border: 2px solid #e57373;
+}
+
+.delete-modal-icon.success {
+  color: #205b2c;
+  background: #e8f5e9;
+  border: 2px solid #81c784;
+}
+
+.delete-modal-icon.error {
+  color: #c62828;
+  background: #fdeaea;
+  border: 2px solid #e57373;
+}
+
+.delete-modal h2 {
+  margin: 0 0 12px;
+  font-size: 21px;
+  color: #222;
+}
+
+.delete-modal p {
+  margin: 0;
+  color: #666;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.delete-modal-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 26px;
+}
+
+.delete-modal-actions button {
+  min-width: 105px;
+  padding: 11px 18px;
+  border: none;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.delete-modal-actions button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.delete-modal-cancel {
+  background: #f1f1f1;
+  color: #333;
+}
+
+.delete-modal-confirm {
+  background: #c62828;
+  color: #fff;
+}
+
+.delete-modal-ok {
+  background: #205b2c;
+  color: #fff;
+}
