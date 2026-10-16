@@ -1,5 +1,6 @@
 const express = require("express");
 
+const { protectUser } = require("../../middleware/authMiddleware");
 const {
   forgotPassword,
   verifyResetOTP,
