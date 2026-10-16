@@ -1,11 +1,10 @@
 import axios from "axios";
 
-const API_URL = "http://localhost:5000/api/admin/inventory";
+const API_URL = `${
+  import.meta.env.VITE_API_URL || "http://localhost:5000/api"
+}/admin/inventory`;
 
-// ========================================
 // GET INVENTORY
-// ========================================
-
 export const getInventory = async () => {
   const token = localStorage.getItem("adminToken");
 
@@ -18,10 +17,7 @@ export const getInventory = async () => {
   return response.data;
 };
 
-// ========================================
 // UPDATE STOCK
-// ========================================
-
 export const updateStock = async (id, stockData) => {
   const token = localStorage.getItem("adminToken");
 

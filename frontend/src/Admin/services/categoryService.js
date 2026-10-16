@@ -1,6 +1,9 @@
 import axios from "axios";
 
-const API_URL = "http://localhost:5000/api/admin/categories";
+const API_URL = `${
+  import.meta.env.VITE_API_URL || "http://localhost:5000/api"
+}/admin/categories`;
+
 export const getCategories = async ({
   page = 1,
   limit = 5,
@@ -9,11 +12,7 @@ export const getCategories = async ({
   const token = localStorage.getItem("adminToken");
 
   const response = await axios.get(API_URL, {
-    params: {
-      page,
-      limit,
-      search,
-    },
+    params: { page, limit, search },
     headers: {
       Authorization: `Bearer ${token}`,
     },
@@ -21,6 +20,7 @@ export const getCategories = async ({
 
   return response.data;
 };
+
 export const getCategory = async (id) => {
   const token = localStorage.getItem("adminToken");
 
