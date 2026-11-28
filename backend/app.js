@@ -26,13 +26,17 @@ const allowedOrigins = [
   "https://booksy-ten-gules.vercel.app",
   "http://localhost:5173",
 ];
+
 const corsOptions = {
   origin: (origin, callback) => {
+    console.log("Incoming frontend origin:", origin);
+
     if (!origin || allowedOrigins.includes(origin)) {
       return callback(null, true);
     }
 
-    return callback(new Error("Not allowed by CORS"));
+    console.log("Blocked frontend origin:", origin);
+    return callback(null, false);
   },
   credentials: true,
   methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
