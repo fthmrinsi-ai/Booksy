@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import api from "../../../services/api";
+import api from "../../services/api";
 import AdminNavbar from "../../components/AdminNavbar/AdminNavbar";
 import Sidebar from "../../components/Sidebar/Sidebar";
 import "./Dashboard.css";
