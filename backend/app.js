@@ -22,10 +22,10 @@ const adminAnalyticsRoutes = require("./routes/admin/analyticsRoutes");
 const path = require("path");
 const app = express();
 const allowedOrigins = [
+  "https://booksy-rbewr0h1o-booksy3.vercel.app",
   "https://booksy-ten-gules.vercel.app",
   "http://localhost:5173",
 ];
-
 const corsOptions = {
   origin: (origin, callback) => {
     if (!origin || allowedOrigins.includes(origin)) {
