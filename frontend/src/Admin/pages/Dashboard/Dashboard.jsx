@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
+import api from "../../../services/api";
 import AdminNavbar from "../../components/AdminNavbar/AdminNavbar";
 import Sidebar from "../../components/Sidebar/Sidebar";
 import "./Dashboard.css";
@@ -7,8 +7,6 @@ import { Download, ChevronDown, FileSpreadsheet, FileText } from "lucide-react";
 import * as XLSX from "xlsx";
 import { jsPDF } from "jspdf";
 import autoTable from "jspdf-autotable";
-
-const API_URL = "http://localhost:5000/api/admin/dashboard";
 
 const formatCurrency = (amount) =>
   new Intl.NumberFormat("en-IN", {
@@ -50,7 +48,6 @@ const Dashboard = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [showExportMenu, setShowExportMenu] = useState(false);
-
   useEffect(() => {
     const fetchDashboard = async () => {
       try {
@@ -59,7 +56,7 @@ const Dashboard = () => {
 
         const token = localStorage.getItem("adminToken");
 
-        const response = await axios.get(API_URL, {
+        const response = await api.get("/admin/dashboard", {
           headers: token ? { Authorization: `Bearer ${token}` } : {},
         });
 
@@ -81,7 +78,6 @@ const Dashboard = () => {
 
     fetchDashboard();
   }, []);
-
   const stats = dashboard?.stats || {};
   const recentOrders = dashboard?.recentOrders || [];
   const topSellingBooks = dashboard?.topSellingBooks || [];
