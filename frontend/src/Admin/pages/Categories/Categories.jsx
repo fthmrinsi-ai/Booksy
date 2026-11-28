@@ -24,7 +24,7 @@ const Categories = () => {
     currentPage: 1,
     totalPages: 1,
     totalCategories: 0,
-    limit: 5,
+    limit: 10,
   });
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -36,7 +36,7 @@ const Categories = () => {
 
       const response = await getCategories({
         page,
-        limit: 5,
+        limit: 10,
         search,
       });
 
@@ -108,14 +108,11 @@ const Categories = () => {
   };
   return (
     <div className="admin-layout">
-      {/* SAME ADMIN NAVBAR */}
       <AdminNavbar />
 
       <div className="admin-content-wrapper">
-        {/* SAME ADMIN SIDEBAR */}
         <Sidebar />
 
-        {/* PAGE CONTENT */}
         <main className="categories-content">
           <div className="categories-header">
             <div>
@@ -229,37 +226,45 @@ const Categories = () => {
                 </tbody>
               </table>
             )}
-            <div className="category-pagination">
-              <span className="category-pagination-info">
-                Showing{" "}
-                {categories.length > 0 ? (page - 1) * pagination.limit + 1 : 0}
-                {"–"}
-                {(page - 1) * pagination.limit + categories.length} of{" "}
-                {pagination.totalCategories} categories
-              </span>
+            {pagination.totalCategories > 0 && (
+              <div className="category-pagination">
+                <span className="category-pagination-info">
+                  Showing{" "}
+                  {categories.length > 0
+                    ? (page - 1) * pagination.limit + 1
+                    : 0}
+                  {"–"}
+                  {(page - 1) * pagination.limit + categories.length} of{" "}
+                  {pagination.totalCategories} categories
+                </span>
 
-              <div className="category-pagination-controls">
-                <button
-                  type="button"
-                  disabled={page <= 1 || loading}
-                  onClick={() => setPage((previous) => previous - 1)}
-                >
-                  ‹
-                </button>
+                <div className="category-pagination-controls">
+                  <button
+                    type="button"
+                    disabled={page <= 1 || loading}
+                    onClick={() => setPage((previous) => previous - 1)}
+                  >
+                    ‹
+                  </button>
 
-                <button className="category-page-number" type="button" disabled>
-                  {pagination.currentPage}
-                </button>
+                  <button
+                    className="category-page-number"
+                    type="button"
+                    disabled
+                  >
+                    {pagination.currentPage}
+                  </button>
 
-                <button
-                  type="button"
-                  disabled={page >= pagination.totalPages || loading}
-                  onClick={() => setPage((previous) => previous + 1)}
-                >
-                  ›
-                </button>
+                  <button
+                    type="button"
+                    disabled={page >= pagination.totalPages || loading}
+                    onClick={() => setPage((previous) => previous + 1)}
+                  >
+                    ›
+                  </button>
+                </div>
               </div>
-            </div>
+            )}
           </div>
         </main>
       </div>

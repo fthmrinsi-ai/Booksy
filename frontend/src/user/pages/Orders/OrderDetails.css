@@ -16,10 +16,14 @@
   --od-border: #e6e1d6;
   --od-red: #b84940;
 
+  width: 100%;
+  min-width: 0;
   min-height: 100vh;
+  overflow-x: clip;
   background: var(--od-cream);
   color: var(--od-text);
   font-family: inherit;
+  font-size: 14px;
 }
 
 .order-details-page *,
@@ -46,11 +50,13 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 10px;
-  width: min(1500px, 100%);
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
   margin: 0 auto;
-  padding: 18px 30px;
+  padding: 18px 76px;
   color: var(--od-muted);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .od-breadcrumb button {
@@ -69,6 +75,7 @@
 .od-breadcrumb > span:last-child {
   color: var(--od-green);
   font-weight: 600;
+  overflow-wrap: anywhere;
 }
 
 /* =========================================
@@ -77,7 +84,9 @@
 
 .od-hero {
   position: relative;
-  min-height: 285px;
+  min-height: 320px;
+  width: 100%;
+  min-width: 0;
   overflow: hidden;
   display: flex;
   align-items: center;
@@ -102,9 +111,13 @@
 }
 
 .od-hero-content {
-  width: min(1740px, 100%);
-  margin: 0 auto;
-  padding: 35px 30px 40px;
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 68px 76px 40px;
   color: var(--od-white);
 }
 
@@ -112,7 +125,7 @@
   display: inline-block;
   margin-bottom: 13px;
   color: #d5bd86;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 3px;
 }
@@ -121,10 +134,11 @@
   margin: 0;
   color: #f8f3e8;
   font-family: Georgia, "Times New Roman", serif;
-  font-size: clamp(34px, 4vw, 49px);
+  font-size: clamp(32px, 4vw, 50px);
   font-weight: 400;
   line-height: 1.12;
   letter-spacing: -0.7px;
+  overflow-wrap: anywhere;
 }
 
 .od-ornament {
@@ -144,17 +158,18 @@
 
 .od-ornament b {
   font-family: Georgia, "Times New Roman", serif;
-  font-size: 23px;
+  font-size: 24px;
   font-weight: 400;
   line-height: 1;
 }
 
 .od-hero-content > p {
-  max-width: 430px;
+  max-width: 460px;
   margin: 0;
   color: #e2e5dc;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.7;
+  overflow-wrap: anywhere;
 }
 
 /* =========================================
@@ -162,16 +177,19 @@
 ========================================= */
 
 .od-container {
-  width: min(1870px, 100%);
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
   margin: 0 auto;
-  padding: 28px 30px 45px;
+  padding: 28px 76px 45px;
 }
 
 .od-layout {
   display: grid;
-  grid-template-columns: 245px minmax(0, 1fr);
+  grid-template-columns: 265px minmax(0, 1fr);
   align-items: start;
   gap: 24px;
+  min-width: 0;
 }
 
 .od-layout > .profile-sidebar {
@@ -193,11 +211,12 @@
 
 .od-card,
 .od-top-card {
+  width: 100%;
   min-width: 0;
-  padding: 23px;
+  padding: 24px;
   background: var(--od-white);
   border: 1px solid var(--od-border);
-  border-radius: 5px;
+  border-radius: 6px;
   box-shadow: 0 3px 12px rgba(29, 47, 35, 0.035);
 }
 
@@ -206,15 +225,16 @@
   margin: 5px 0 0;
   color: var(--od-green-dark);
   font-family: Georgia, "Times New Roman", serif;
-  font-size: 23px;
+  font-size: clamp(21px, 2.2vw, 25px);
   font-weight: 500;
   line-height: 1.3;
+  overflow-wrap: anywhere;
 }
 
 .od-section-label {
   display: block;
   color: var(--od-gold);
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 1.8px;
   line-height: 1.5;
@@ -228,6 +248,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
   gap: 20px;
   padding: 25px;
   border-top: 3px solid var(--od-gold);
@@ -235,12 +256,13 @@
 
 .od-top-copy {
   min-width: 0;
+  flex: 1 1 240px;
 }
 
 .od-order-number {
   margin: 12px 0 8px;
   color: var(--od-green);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   overflow-wrap: anywhere;
 }
@@ -251,7 +273,8 @@
   gap: 7px;
   margin: 0;
   color: var(--od-muted);
-  font-size: 12px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
 }
 
 .od-date svg {
@@ -264,21 +287,23 @@
   flex-direction: column;
   align-items: flex-end;
   gap: 12px;
-  flex-shrink: 0;
+  min-width: 0;
 }
 
 .od-status-pill {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  padding: 7px 12px;
+  max-width: 100%;
+  padding: 7px 13px;
   border: 1px solid #d6e5d8;
   border-radius: 30px;
   background: #edf5ed;
   color: #327447;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   text-transform: capitalize;
+  overflow-wrap: anywhere;
 }
 
 .od-status-pill > span {
@@ -320,8 +345,9 @@
   justify-content: flex-end;
   gap: 7px;
   color: var(--od-muted);
-  font-size: 11px;
+  font-size: 12px;
   text-align: right;
+  overflow-wrap: anywhere;
 }
 
 .od-payment-method svg {
@@ -339,6 +365,7 @@
   justify-content: space-between;
   gap: 14px;
   margin-bottom: 22px;
+  min-width: 0;
 }
 
 .od-card-heading > div {
@@ -348,8 +375,9 @@
 .od-card-heading p {
   margin: 8px 0 0;
   color: var(--od-muted);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.7;
+  overflow-wrap: anywhere;
 }
 
 .od-heading-icon {
@@ -370,7 +398,7 @@
   position: relative;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10px;
+  gap: 12px;
   padding: 4px 0 0;
 }
 
@@ -405,6 +433,7 @@
   border-radius: 50%;
   background: var(--od-white);
   color: #a5aaa3;
+  flex-shrink: 0;
   transition:
     background 0.2s ease,
     color 0.2s ease,
@@ -414,20 +443,20 @@
 .od-timeline-step.complete .od-step-marker {
   border-color: var(--od-green);
   background: var(--od-green);
-  color: #fff;
+  color: #ffffff;
 }
 
 .od-timeline-step.current .od-step-marker {
   outline: 4px solid #e5eee5;
   border-color: var(--od-gold);
   background: var(--od-gold);
-  color: #fff;
+  color: #ffffff;
 }
 
 .od-timeline-step > strong {
   max-width: 100%;
   color: var(--od-text);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   line-height: 1.5;
   overflow-wrap: anywhere;
@@ -436,8 +465,9 @@
 .od-timeline-step > span {
   margin-top: 5px;
   color: var(--od-muted);
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.5;
+  overflow-wrap: anywhere;
 }
 
 .od-timeline-step.current > span {
@@ -450,8 +480,9 @@
   padding-top: 14px;
   border-top: 1px solid var(--od-border);
   color: var(--od-muted);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.7;
+  overflow-wrap: anywhere;
 }
 
 .od-cancelled-note {
@@ -463,35 +494,39 @@
   border-radius: 4px;
   background: #fff5f3;
   color: var(--od-red);
+  min-width: 0;
 }
 
 .od-cancelled-note > svg {
   flex-shrink: 0;
 }
 
+.od-cancelled-note > div {
+  min-width: 0;
+}
+
 .od-cancelled-note strong {
   display: block;
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .od-cancelled-note p {
   margin: 7px 0 0;
   color: #8d6964;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.6;
+  overflow-wrap: anywhere;
 }
 
 /* =========================================
    ORDER DETAILS - TWO INDEPENDENT COLUMNS
-   Left: Books + Address
-   Right: Summary + Payment
 ========================================= */
 
 .od-content-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
   align-items: start;
-  gap: 17px;
+  gap: 18px;
   min-width: 0;
 }
 
@@ -500,7 +535,7 @@
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: 17px;
+  gap: 18px;
   min-width: 0;
 }
 
@@ -516,11 +551,12 @@
 ========================================= */
 
 .od-items-card {
-  padding: 23px;
+  padding: 24px;
 }
 
 .od-items-card .od-card-heading {
   align-items: center;
+  flex-wrap: wrap;
   margin-bottom: 17px;
 }
 
@@ -528,10 +564,10 @@
   flex-shrink: 0;
   padding: 6px 10px;
   border: 1px solid var(--od-gold-light);
-  border-radius: 3px;
+  border-radius: 4px;
   background: #fbf7ed;
   color: var(--od-green);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 600;
 }
 
@@ -547,6 +583,7 @@
   gap: 14px;
   padding: 17px 0;
   border-top: 1px solid var(--od-border);
+  min-width: 0;
 }
 
 .od-product:first-child {
@@ -565,9 +602,10 @@
   height: 91px;
   overflow: hidden;
   border: 1px solid var(--od-border);
-  border-radius: 3px;
+  border-radius: 4px;
   background: #f1eee5;
   color: var(--od-gold);
+  flex-shrink: 0;
 }
 
 .od-product-image img {
@@ -589,22 +627,23 @@
   margin: 0;
   color: var(--od-green-dark);
   font-family: Georgia, "Times New Roman", serif;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 600;
-  line-height: 1.5;
+  line-height: 1.45;
   overflow-wrap: anywhere;
 }
 
 .od-product-info p {
   margin: 0 0 4px;
   color: var(--od-muted);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.5;
+  overflow-wrap: anywhere;
 }
 
 .od-product-info > span {
   color: #626d63;
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.6;
 }
 
@@ -613,14 +652,15 @@
   justify-self: start;
   margin-top: -2px;
   color: var(--od-green);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
+  white-space: nowrap;
 }
 
 .od-muted {
   margin: 0;
   color: var(--od-muted);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.7;
 }
 
@@ -629,7 +669,7 @@
 ========================================= */
 
 .od-summary-card {
-  padding: 23px;
+  padding: 24px;
 }
 
 .od-summary-card h2 {
@@ -644,7 +684,8 @@
   padding: 12px 0;
   border-bottom: 1px solid #efede6;
   color: #697268;
-  font-size: 12px;
+  font-size: 13px;
+  min-width: 0;
 }
 
 .od-summary-row > span:last-child {
@@ -667,14 +708,15 @@
   padding: 17px 0;
   border-top: 1px solid var(--od-gold-light);
   color: var(--od-green-dark);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
+  min-width: 0;
 }
 
 .od-summary-total strong {
   color: var(--od-green);
   font-family: Georgia, "Times New Roman", serif;
-  font-size: 21px;
+  font-size: 22px;
   overflow-wrap: anywhere;
   text-align: right;
 }
@@ -685,8 +727,9 @@
   border-left: 2px solid var(--od-gold);
   background: #f8f4e9;
   color: #777264;
-  font-size: 10px;
-  line-height: 1.7;
+  font-size: 12px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
 }
 
 /* =========================================
@@ -694,7 +737,7 @@
 ========================================= */
 
 .od-address-card {
-  padding: 23px;
+  padding: 24px;
 }
 
 .od-address-card .od-card-heading {
@@ -704,21 +747,23 @@
 .od-address {
   padding: 16px;
   border: 1px solid #e9e5da;
-  border-radius: 3px;
+  border-radius: 4px;
   background: #fcfaf4;
+  min-width: 0;
 }
 
 .od-address > strong {
   display: block;
   margin-bottom: 10px;
   color: var(--od-green-dark);
-  font-size: 13px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
 }
 
 .od-address p {
   margin: 5px 0;
   color: #697268;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.7;
   overflow-wrap: anywhere;
 }
@@ -728,7 +773,7 @@
 ========================================= */
 
 .od-payment-card {
-  padding: 23px;
+  padding: 24px;
 }
 
 .od-payment-card .od-card-heading {
@@ -742,8 +787,9 @@
   gap: 14px;
   padding: 13px 0;
   border-bottom: 1px solid #efede6;
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.6;
+  min-width: 0;
 }
 
 .od-payment-detail:last-child {
@@ -771,32 +817,37 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 22px;
+  flex-wrap: wrap;
+  gap: 18px 22px;
   padding: 22px 24px;
   border: 1px solid var(--od-border);
   border-left: 3px solid var(--od-gold);
   border-radius: 4px;
   background: var(--od-white);
+  min-width: 0;
 }
 
 .od-bottom-actions > div:first-child {
   min-width: 0;
+  flex: 1 1 240px;
 }
 
 .od-bottom-actions h3 {
   margin: 0;
   color: var(--od-green-dark);
   font-family: Georgia, "Times New Roman", serif;
-  font-size: 17px;
+  font-size: 18px;
   font-weight: 500;
   line-height: 1.5;
+  overflow-wrap: anywhere;
 }
 
 .od-bottom-actions p {
   margin: 6px 0 0;
   color: var(--od-muted);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.7;
+  overflow-wrap: anywhere;
 }
 
 .od-action-buttons {
@@ -805,7 +856,7 @@
   justify-content: flex-end;
   flex-wrap: wrap;
   gap: 10px;
-  flex-shrink: 0;
+  min-width: 0;
 }
 
 .od-primary-button,
@@ -815,13 +866,14 @@
   justify-content: center;
   gap: 8px;
   min-height: 40px;
-  padding: 10px 15px;
+  padding: 10px 16px;
   border: 1px solid transparent;
-  border-radius: 3px;
-  font-size: 11px;
+  border-radius: 4px;
+  font-size: 12px;
   font-weight: 600;
   text-decoration: none;
   cursor: pointer;
+  white-space: nowrap;
   transition:
     background 0.2s ease,
     border-color 0.2s ease,
@@ -830,7 +882,7 @@
 
 .od-primary-button {
   background: var(--od-green);
-  color: #fff;
+  color: #ffffff;
 }
 
 .od-primary-button:hover {
@@ -872,7 +924,7 @@
   margin: 5px 0 0;
   color: var(--od-green-dark);
   font-family: Georgia, "Times New Roman", serif;
-  font-size: 28px;
+  font-size: clamp(24px, 3vw, 28px);
   font-weight: 500;
 }
 
@@ -893,14 +945,23 @@
 ========================================= */
 
 @media (max-width: 1100px) {
+  .od-breadcrumb {
+    padding-right: 28px;
+    padding-left: 28px;
+  }
+
+  .od-hero-content {
+    padding: 64px 28px 36px;
+  }
+
   .od-layout {
     grid-template-columns: 220px minmax(0, 1fr);
     gap: 18px;
   }
 
   .od-container {
-    padding-right: 22px;
-    padding-left: 22px;
+    padding-right: 28px;
+    padding-left: 28px;
   }
 
   .od-card,
@@ -952,11 +1013,11 @@
   }
 
   .od-hero-content h1 {
-    font-size: 35px;
+    font-size: clamp(30px, 8.5vw, 35px);
   }
 
   .od-hero-content > p {
-    max-width: 300px;
+    max-width: 100%;
     font-size: 12px;
   }
 
@@ -1010,7 +1071,7 @@
 
   .od-card h2,
   .od-top-card h2 {
-    font-size: 21px;
+    font-size: 20px;
   }
 
   .od-card-heading {
@@ -1059,7 +1120,7 @@
 
   .od-bottom-actions {
     flex-direction: column;
-    align-items: flex-start;
+    align-items: stretch;
     gap: 17px;
     padding: 20px;
   }
@@ -1067,6 +1128,11 @@
   .od-action-buttons {
     width: 100%;
     justify-content: flex-start;
+  }
+
+  .od-primary-button,
+  .od-secondary-button {
+    flex: 1 1 auto;
   }
 }
 
@@ -1076,11 +1142,16 @@
 
 @media (max-width: 420px) {
   .od-breadcrumb {
+    padding: 12px 12px;
     font-size: 9px;
   }
 
+  .od-hero-content {
+    padding: 24px 14px;
+  }
+
   .od-hero-content h1 {
-    font-size: 31px;
+    font-size: 28px;
   }
 
   .od-top-status {
@@ -1127,5 +1198,233 @@
   .od-primary-button,
   .od-secondary-button {
     width: 100%;
+    white-space: normal;
   }
+}
+/* =========================================
+   CANCEL ORDER & RETURN REQUEST
+   Additional styles - existing layout unchanged
+========================================= */
+
+.od-order-action-card {
+  padding: 24px;
+}
+
+.od-order-action-card .od-card-heading {
+  margin-bottom: 18px;
+}
+
+.od-action-info {
+  padding: 15px 17px;
+  margin-bottom: 17px;
+  border: 1px solid var(--od-gold-light);
+  border-radius: 4px;
+  background: #fbf8f0;
+  min-width: 0;
+}
+
+.od-action-info > strong {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--od-green);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.od-action-info p {
+  margin: 6px 0 0;
+  color: var(--od-muted);
+  font-size: 12px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.od-action-info p span {
+  color: var(--od-text);
+  font-weight: 600;
+}
+
+.od-action-cancelled {
+  border-color: #f0d4d1;
+  background: #fff5f3;
+}
+
+.od-action-cancelled > strong {
+  color: var(--od-red);
+}
+
+.od-order-action-buttons {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 5px;
+}
+
+.od-cancel-button,
+.od-return-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 10px 17px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.od-cancel-button {
+  border-color: #e7c6c2;
+  background: #fff4f2;
+  color: var(--od-red);
+}
+
+.od-cancel-button:hover:not(:disabled) {
+  border-color: var(--od-red);
+  background: #fbe8e5;
+}
+
+.od-return-button {
+  background: var(--od-green);
+  color: #ffffff;
+}
+
+.od-return-button:hover:not(:disabled) {
+  background: var(--od-green-dark);
+}
+
+.od-cancel-button:disabled,
+.od-return-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.od-action-form {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-top: 18px;
+  padding: 17px;
+  border: 1px solid var(--od-border);
+  border-radius: 4px;
+  background: #fcfaf5;
+  min-width: 0;
+}
+
+.od-action-form label {
+  color: var(--od-green-dark);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.6;
+}
+
+.od-action-form textarea {
+  display: block;
+  width: 100%;
+  min-height: 105px;
+  padding: 12px;
+  border: 1px solid var(--od-border);
+  border-radius: 4px;
+  outline: none;
+  resize: vertical;
+  background: var(--od-white);
+  color: var(--od-text);
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.6;
+  transition: border-color 0.2s ease;
+}
+
+.od-action-form textarea:focus {
+  border-color: var(--od-gold);
+}
+
+.od-action-form textarea::placeholder {
+  color: #a1a49c;
+}
+
+.od-action-form textarea:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.od-reason-count {
+  align-self: flex-end;
+  color: var(--od-muted);
+  font-size: 11px;
+}
+
+.od-action-form-buttons {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.od-action-message {
+  margin: 12px 0;
+  padding: 12px 14px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  font-size: 12px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.od-action-message.success {
+  border-color: #cfe3d1;
+  background: #f0f7f0;
+  color: #327447;
+}
+
+.od-action-message.error {
+  border-color: #efd0cc;
+  background: #fff2f0;
+  color: var(--od-red);
+}
+
+/* Small screens */
+@media (max-width: 700px) {
+  .od-order-action-card {
+    padding: 18px;
+  }
+
+  .od-action-form {
+    padding: 14px;
+  }
+
+  .od-order-action-buttons {
+    align-items: stretch;
+  }
+
+  .od-order-action-buttons > button {
+    flex: 1 1 auto;
+  }
+
+  .od-action-form-buttons {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .od-action-form-buttons > button {
+    width: 100%;
+  }
+}
+.od-action-info p {
+  line-height: 1.7;
+}
+
+.od-action-info p span {
+  font-weight: 600;
+}
+
+.od-action-info p:first-of-type {
+  margin-top: 10px;
 }

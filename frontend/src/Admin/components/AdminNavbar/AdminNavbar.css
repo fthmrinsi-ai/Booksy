@@ -2,154 +2,285 @@
   height: 70px;
   position: fixed;
   top: 0;
-  left: 238px;
+  left: 250px;
   right: 0;
   background: #ffffff;
-  border-bottom: 1px solid #e5e5e1;
+  border-bottom: 1px solid #e8ece8;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 14px 0 17px;
+  padding: 0 30px;
   box-sizing: border-box;
-  z-index: 90;
-} /* RIGHT */
+  z-index: 110;
+}
+
+.admin-navbar-left {
+  display: flex;
+  align-items: center;
+}
+
+.admin-mobile-menu-button {
+  display: none;
+  width: 40px;
+  height: 40px;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: #003b2f;
+  cursor: pointer;
+}
+
+.admin-mobile-menu-button:hover {
+  background: #f0f5f1;
+}
+
 .admin-navbar-right {
   display: flex;
   align-items: center;
-  gap: 19px;
+  gap: 22px;
   margin-left: auto;
 }
-/* ICON BUTTON */
 
-.navbar-icon {
+.add-product-button {
+  height: 39px;
+  padding: 0 16px;
   border: none;
-
-  background: transparent;
-
-  cursor: pointer;
-
-  color: #4d524e;
-
-  position: relative;
-
-  padding: 3px;
-}
-
-.notification span {
-  width: 12px;
-  height: 12px;
-
-  position: absolute;
-
-  top: 0;
-  right: 0;
-
-  background: #e66d54;
-
-  border-radius: 50%;
-}
-
-/* DIVIDER */
-
-.navbar-divider {
-  width: 1px;
-  height: 24px;
-
-  background: #deded9;
-}
-
-/* ADD PRODUCT */
-
-.add-product-btn {
-  border: none;
-
-  height: 35px;
-
-  padding: 0 12px;
-
-  border-radius: 13px;
-
-  background: #315e3b;
-
-  color: white;
-
-  display: flex;
-  align-items: center;
-
-  gap: 4px;
-
-  font-family: Arial, sans-serif;
-
-  font-size: 14px;
-
-  cursor: pointer;
-}
-
-/* PROFILE */
-
-.admin-profile {
-  display: flex;
-
-  align-items: center;
-
-  gap: 7px;
-}
-
-.admin-profile div:first-child {
-  display: flex;
-
-  flex-direction: column;
-
-  text-align: right;
-}
-
-.admin-profile strong {
-  font-family: Arial, sans-serif;
-
-  font-size: 14px;
-
-  color: #262a27;
-}
-
-.admin-profile small {
-  font-family: Arial, sans-serif;
-
-  font-size: 12px;
-
-  color: #8c8e89;
-}
-
-.profile-circle {
-  width: 44px;
-  height: 44px;
-
-  border-radius: 100%;
-
-  background: #315e3b;
-
-  color: white;
-
+  border-radius: 8px;
+  background: #003b2f;
+  color: #ffffff;
   display: flex;
   align-items: center;
   justify-content: center;
-
-  font-family: Arial, sans-serif;
-
-  font-size: 15px;
-
+  gap: 7px;
+  font-size: 13px;
   font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.add-product-button:hover {
+  background: #004f3d;
+}
+
+.admin-navbar-divider {
+  width: 1px;
+  height: 34px;
+  background: #e5e9e5;
+}
+
+.admin-profile-wrapper {
+  position: relative;
+}
+
+.admin-profile-trigger {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 8px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    border-color 0.2s;
+}
+
+.admin-profile-trigger:hover,
+.admin-profile-trigger.profile-active {
+  background: #f3f7f4;
+  border-color: #e5ece6;
+}
+
+.admin-profile-avatar,
+.dropdown-avatar {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #003b2f;
+  color: #f0d9a5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.admin-profile-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.admin-profile-info strong {
+  color: #26332b;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.admin-profile-info small {
+  color: #89928b;
+  font-size: 11px;
+}
+
+.profile-chevron {
+  color: #77847a;
+  transition: transform 0.2s ease;
+}
+
+.chevron-open {
+  transform: rotate(180deg);
+}
+
+.admin-profile-dropdown {
+  position: absolute;
+  top: calc(100% + 13px);
+  right: 0;
+  width: 255px;
+  max-width: calc(100vw - 24px);
+  padding: 12px;
+  background: #ffffff;
+  border: 1px solid #e8ede9;
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(0, 45, 32, 0.13);
+  z-index: 200;
+  box-sizing: border-box;
+  animation: profileDropdownShow 0.18s ease;
+}
+
+@keyframes profileDropdownShow {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.dropdown-profile-info {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 9px 7px 13px;
+}
+
+.dropdown-avatar {
+  width: 38px;
+  height: 38px;
+  font-size: 15px;
+}
+
+.dropdown-profile-info div:last-child {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.dropdown-profile-info strong {
+  color: #26332b;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.dropdown-profile-info span {
+  color: #89928b;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+.dropdown-divider {
+  height: 1px;
+  background: #edf0ed;
+  margin: 4px 0 8px;
+}
+
+.dropdown-menu-item {
+  width: 100%;
+  height: 42px;
+  padding: 0 10px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: #465149;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+
+.dropdown-menu-item:hover {
+  background: #f1f6f2;
+  color: #003b2f;
+}
+
+.logout-menu-item {
+  color: #c0443c;
+}
+
+.logout-menu-item:hover {
+  background: #fff1ef;
+  color: #b42318;
 }
 
 @media (max-width: 800px) {
   .admin-navbar {
-    left: 65px;
+    left: 0;
+    height: 64px;
+    padding: 0 16px;
   }
 
-  .admin-search {
-    width: 220px;
+  .admin-mobile-menu-button {
+    display: flex;
   }
 
-  .admin-profile div:first-child {
+  .admin-navbar-right {
+    gap: 12px;
+  }
+
+  .admin-profile-info {
     display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .admin-navbar {
+    padding: 0 10px;
+  }
+
+  .admin-navbar-right {
+    gap: 9px;
+  }
+
+  .add-product-button {
+    height: 35px;
+    padding: 0 10px;
+    font-size: 11px;
+  }
+
+  .admin-profile-avatar {
+    width: 34px;
+    height: 34px;
+  }
+
+  .admin-profile-trigger {
+    gap: 5px;
+    padding: 4px;
+  }
+
+  .admin-profile-dropdown {
+    width: 240px;
   }
 }

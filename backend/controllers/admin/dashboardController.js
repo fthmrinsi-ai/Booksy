@@ -12,6 +12,7 @@ const getDashboardOverview = async (req, res) => {
       totalBooks,
       deliveredOrders,
       recentOrders,
+      recentUsers,
       lowStockBooks,
       bestsellerOrders,
     ] = await Promise.all([
@@ -34,6 +35,12 @@ const getDashboardOverview = async (req, res) => {
         .populate("user", "name fullName email")
         .lean(),
 
+      User.find()
+        .select("name fullName email profileImage createdAt")
+        .sort({ createdAt: -1 })
+        .limit(5)
+        .lean(),
+
       Product.find({
         isActive: true,
         isDeleted: false,
@@ -51,15 +58,11 @@ const getDashboardOverview = async (req, res) => {
         .lean(),
     ]);
 
-    // Revenue from delivered orders.
-    // For COD, confirm your order controller marks payment as Paid
-    // when payment has actually been collected.
     const totalRevenue = deliveredOrders.reduce(
       (sum, order) => sum + Number(order.total || 0),
       0,
     );
 
-    // Calculate book sales from order items.
     const bestsellerMap = new Map();
 
     bestsellerOrders.forEach((order) => {
@@ -94,12 +97,14 @@ const getDashboardOverview = async (req, res) => {
 
     res.status(200).json({
       success: true,
+
       stats: {
         totalRevenue,
         totalOrders,
         totalCustomers,
         totalBooks,
       },
+
       recentOrders: recentOrders.map((order) => ({
         _id: order._id,
         orderId: order.orderId,
@@ -116,7 +121,11 @@ const getDashboardOverview = async (req, res) => {
         status: order.status,
         createdAt: order.createdAt,
       })),
+
+      recentUsers,
+
       topSellingBooks: formattedTopSellingBooks,
+
       lowStockBooks,
     });
   } catch (error) {

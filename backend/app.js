@@ -18,7 +18,7 @@ const reviewRoutes = require("./routes/user/reviewRoutes");
 const addressRoutes = require("./routes/user/addressRoutes");
 const bestsellerRoutes = require("./routes/user/bestsellerRoutes");
 const adminDashboardRoutes = require("./routes/admin/dashboardRoutes");
-
+const adminAnalyticsRoutes = require("./routes/admin/analyticsRoutes");
 const path = require("path");
 const app = express();
 const allowedOrigins = [
@@ -72,4 +72,5 @@ app.use("/api/admin/inventory", adminInventoryRoutes);
 app.use("/api/admin/categories", adminCategoryRoutes);
 app.use("/api/admin/orders", adminOrderRoutes);
 app.use("/api/admin/dashboard", adminDashboardRoutes);
+app.use("/api/admin/analytics", adminAnalyticsRoutes);
 module.exports = app;

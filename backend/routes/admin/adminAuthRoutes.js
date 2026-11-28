@@ -6,31 +6,26 @@ const {
   verifyOTP,
   resetPassword,
   adminLogout,
+  getAdminDetails,
+  changeAdminPassword,
 } = require("../../controllers/admin/adminAuthController");
 
 const adminAuthMiddleware = require("../../middleware/adminAuthMiddleware");
 
 const router = express.Router();
 
-
-// Admin Login
 router.post("/login", adminLogin);
 
-
-// Forgot Password
 router.post("/forgot-password", forgotPassword);
 
-
-// Verify OTP
 router.post("/verify-otp", verifyOTP);
 
-
-// Reset Password
 router.post("/reset-password", resetPassword);
 
+router.get("/details", adminAuthMiddleware, getAdminDetails);
 
-// Logout
+router.put("/change-password", adminAuthMiddleware, changeAdminPassword);
+
 router.post("/logout", adminAuthMiddleware, adminLogout);
-
 
 module.exports = router;

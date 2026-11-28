@@ -4,10 +4,15 @@ import Sidebar from "../../components/Sidebar/Sidebar";
 import { getInventory, updateStock } from "../../services/inventoryService";
 import "./Inventory.css";
 
+import * as XLSX from "xlsx";
+import jsPDF from "jspdf";
+import autoTable from "jspdf-autotable";
+
 const ITEMS_PER_PAGE = 10;
 
 const Inventory = () => {
   const [products, setProducts] = useState([]);
+
   const [summary, setSummary] = useState({
     totalProducts: 0,
     lowStockProducts: 0,
@@ -23,6 +28,10 @@ const Inventory = () => {
   const [categoryFilter, setCategoryFilter] = useState("All Categories");
   const [sortBy, setSortBy] = useState("name");
 
+  // Export
+  const [showExportMenu, setShowExportMenu] = useState(false);
+
+  // Pagination
   const [currentPage, setCurrentPage] = useState(1);
 
   // Selected product
@@ -38,7 +47,6 @@ const Inventory = () => {
   const [successMessage, setSuccessMessage] = useState("");
 
   // LOAD INVENTORY
-
   const loadInventory = async () => {
     try {
       setLoading(true);
@@ -57,7 +65,6 @@ const Inventory = () => {
       );
     } catch (error) {
       console.error("Load Inventory Error:", error);
-
       setError(error.response?.data?.message || "Failed to load inventory");
     } finally {
       setLoading(false);
@@ -69,7 +76,6 @@ const Inventory = () => {
   }, []);
 
   // CATEGORIES
-
   const categories = useMemo(() => {
     const categoryNames = products
       .map((product) => product.category)
@@ -78,61 +84,60 @@ const Inventory = () => {
     return ["All Categories", ...new Set(categoryNames)];
   }, [products]);
 
-  // FILTER PRODUCTS
-
+  // FILTER AND SORT PRODUCTS
   const filteredProducts = useMemo(() => {
     let result = [...products];
 
-    // Search
     if (search.trim()) {
       const searchValue = search.toLowerCase();
 
-      result = result.filter((product) => {
-        return (
+      result = result.filter(
+        (product) =>
           product.title?.toLowerCase().includes(searchValue) ||
-          product.isbn?.toLowerCase().includes(searchValue)
-        );
-      });
+          product.isbn?.toLowerCase().includes(searchValue),
+      );
     }
 
-    // Status
     if (statusFilter === "In Stock") {
-      result = result.filter((product) => product.stockQuantity > 10);
+      result = result.filter((product) => Number(product.stockQuantity) > 10);
     }
 
     if (statusFilter === "Low Stock") {
       result = result.filter(
-        (product) => product.stockQuantity > 0 && product.stockQuantity <= 10,
+        (product) =>
+          Number(product.stockQuantity) > 0 &&
+          Number(product.stockQuantity) <= 10,
       );
     }
 
     if (statusFilter === "Out of Stock") {
-      result = result.filter((product) => product.stockQuantity <= 0);
+      result = result.filter((product) => Number(product.stockQuantity) <= 0);
     }
 
-    // Category
     if (categoryFilter !== "All Categories") {
       result = result.filter((product) => product.category === categoryFilter);
     }
 
-    // Sort
     if (sortBy === "name") {
       result.sort((a, b) => (a.title || "").localeCompare(b.title || ""));
     }
 
     if (sortBy === "stock-low") {
-      result.sort((a, b) => (a.stockQuantity || 0) - (b.stockQuantity || 0));
+      result.sort(
+        (a, b) => Number(a.stockQuantity || 0) - Number(b.stockQuantity || 0),
+      );
     }
 
     if (sortBy === "stock-high") {
-      result.sort((a, b) => (b.stockQuantity || 0) - (a.stockQuantity || 0));
+      result.sort(
+        (a, b) => Number(b.stockQuantity || 0) - Number(a.stockQuantity || 0),
+      );
     }
 
     return result;
   }, [products, search, statusFilter, categoryFilter, sortBy]);
 
   // PAGINATION
-
   const totalPages = Math.ceil(filteredProducts.length / ITEMS_PER_PAGE);
 
   const paginatedProducts = filteredProducts.slice(
@@ -145,16 +150,17 @@ const Inventory = () => {
   }, [search, statusFilter, categoryFilter, sortBy]);
 
   // STOCK STATUS
-
   const getStockStatus = (stock) => {
-    if (stock <= 0) {
+    const value = Number(stock) || 0;
+
+    if (value <= 0) {
       return {
         label: "Out of Stock",
         className: "out-stock",
       };
     }
 
-    if (stock <= 10) {
+    if (value <= 10) {
       return {
         label: "Low Stock",
         className: "low-stock",
@@ -168,18 +174,17 @@ const Inventory = () => {
   };
 
   // SELECT PRODUCT
-
   const handleSelectProduct = (product) => {
     setSelectedProduct(product);
     setAdjustmentType("add");
     setQuantity(1);
     setReason("Restock");
     setNotes("");
+    setError("");
     setSuccessMessage("");
   };
 
   // UPDATE STOCK
-
   const handleStockUpdate = async () => {
     if (!selectedProduct) {
       setError("Please select a product.");
@@ -187,13 +192,14 @@ const Inventory = () => {
     }
 
     const amount = Number(quantity);
+    const currentStock = Number(selectedProduct.stockQuantity) || 0;
 
     if (!Number.isInteger(amount) || amount <= 0) {
       setError("Quantity must be a positive whole number.");
       return;
     }
 
-    if (adjustmentType === "remove" && amount > selectedProduct.stockQuantity) {
+    if (adjustmentType === "remove" && amount > currentStock) {
       setError("Cannot remove more stock than currently available.");
       return;
     }
@@ -229,28 +235,125 @@ const Inventory = () => {
       }));
 
       setSuccessMessage("Stock updated successfully.");
-
       setQuantity(1);
 
-      // Reload summary values
       await loadInventory();
     } catch (error) {
       console.error("Stock Update Error:", error);
-
       setError(error.response?.data?.message || "Failed to update stock");
     } finally {
       setUpdating(false);
     }
   };
 
-  // IMAGE
-
+  // PRODUCT IMAGE
   const getProductImage = (product) => {
     if (!product?.images?.length) {
       return "";
     }
 
     return `http://localhost:5000${product.images[0]}`;
+  };
+
+  // EXPORT DATA
+  const getExportData = () => {
+    return filteredProducts.map((product) => {
+      const stock = Number(product.stockQuantity) || 0;
+
+      return {
+        "Product Name": product.title || "",
+        Category: product.category || "Book",
+        SKU: product.isbn || product._id?.slice(-8).toUpperCase() || "",
+        "Stock Quantity": stock,
+        "Stock Status": getStockStatus(stock).label,
+      };
+    });
+  };
+
+  // EXPORT INVENTORY
+  const handleExport = (format) => {
+    const data = getExportData();
+
+    if (data.length === 0) {
+      setError("No inventory products available to export.");
+      setShowExportMenu(false);
+      return;
+    }
+
+    const fileName = "Booksy_Inventory";
+
+    try {
+      if (format === "excel") {
+        const worksheet = XLSX.utils.json_to_sheet(data);
+        const workbook = XLSX.utils.book_new();
+
+        XLSX.utils.book_append_sheet(workbook, worksheet, "Inventory");
+
+        XLSX.writeFile(workbook, `${fileName}.xlsx`);
+      }
+
+      if (format === "csv") {
+        const worksheet = XLSX.utils.json_to_sheet(data);
+        const csv = XLSX.utils.sheet_to_csv(worksheet);
+
+        const blob = new Blob(["\uFEFF" + csv], {
+          type: "text/csv;charset=utf-8;",
+        });
+
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+
+        link.href = url;
+        link.download = `${fileName}.csv`;
+
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+
+        URL.revokeObjectURL(url);
+      }
+
+      if (format === "pdf") {
+        const doc = new jsPDF("landscape", "mm", "a4");
+
+        doc.setFontSize(18);
+        doc.setTextColor(0, 59, 47);
+        doc.text("Booksy - Inventory Report", 14, 18);
+
+        doc.setFontSize(10);
+        doc.setTextColor(100, 100, 100);
+        doc.text(`Total Products: ${data.length}`, 14, 26);
+        doc.text(`Generated: ${new Date().toLocaleString()}`, 14, 32);
+
+        autoTable(doc, {
+          startY: 39,
+          head: [Object.keys(data[0])],
+          body: data.map((item) => Object.values(item)),
+          theme: "grid",
+          styles: {
+            fontSize: 9,
+            cellPadding: 4,
+          },
+          headStyles: {
+            fillColor: [0, 59, 47],
+            textColor: 255,
+            fontStyle: "bold",
+          },
+          alternateRowStyles: {
+            fillColor: [245, 248, 245],
+          },
+        });
+
+        doc.save(`${fileName}.pdf`);
+      }
+
+      setShowExportMenu(false);
+      setError("");
+    } catch (error) {
+      console.error("Inventory Export Error:", error);
+      setError("Unable to export inventory. Please try again.");
+      setShowExportMenu(false);
+    }
   };
 
   return (
@@ -261,22 +364,48 @@ const Inventory = () => {
         <Sidebar />
 
         <main className="inventory-content">
-          {/* 
-              HEADER
-        */}
-
+          {/* HEADER */}
           <div className="inventory-header">
             <div>
               <h1>Inventory Management</h1>
-
               <p>Monitor stock levels and manage inventory.</p>
+            </div>
+
+            <div className="inventory-header-actions">
+              <div className="inventory-export">
+                <button
+                  type="button"
+                  className="inventory-export-button"
+                  onClick={() => setShowExportMenu((previous) => !previous)}
+                >
+                  <span>↓</span>
+                  Export
+                  <span className="export-chevron">⌄</span>
+                </button>
+
+                {showExportMenu && (
+                  <div className="inventory-export-menu">
+                    <button type="button" onClick={() => handleExport("excel")}>
+                      <span className="export-file-icon excel">X</span>
+                      Export as Excel
+                    </button>
+
+                    <button type="button" onClick={() => handleExport("csv")}>
+                      <span className="export-file-icon csv">C</span>
+                      Export as CSV
+                    </button>
+
+                    <button type="button" onClick={() => handleExport("pdf")}>
+                      <span className="export-file-icon pdf">P</span>
+                      Export as PDF
+                    </button>
+                  </div>
+                )}
+              </div>
             </div>
           </div>
 
-          {/* 
-              ERROR / SUCCESS
-           */}
-
+          {/* ERROR / SUCCESS */}
           {error && (
             <div className="inventory-message error">
               {error}
@@ -291,17 +420,13 @@ const Inventory = () => {
             </div>
           )}
 
-          {/* =====================================
-              SUMMARY CARDS
-          ====================================== */}
-
+          {/* SUMMARY CARDS */}
           <div className="inventory-summary">
             <div className="inventory-summary-card">
               <div>
                 <span>Total Products</span>
                 <strong>{summary.totalProducts.toLocaleString()}</strong>
               </div>
-
               <div className="summary-icon total">📦</div>
             </div>
 
@@ -310,7 +435,6 @@ const Inventory = () => {
                 <span>Low Stock</span>
                 <strong>{summary.lowStockProducts}</strong>
               </div>
-
               <div className="summary-icon warning">⚠</div>
             </div>
 
@@ -319,7 +443,6 @@ const Inventory = () => {
                 <span>Out of Stock</span>
                 <strong>{summary.outOfStockProducts}</strong>
               </div>
-
               <div className="summary-icon danger">!</div>
             </div>
 
@@ -333,18 +456,13 @@ const Inventory = () => {
                   )}
                 </strong>
               </div>
-
               <div className="summary-icon success">✓</div>
             </div>
           </div>
 
-          {/* =====================================
-              MAIN INVENTORY AREA
-          ====================================== */}
-
+          {/* MAIN INVENTORY AREA */}
           <div className="inventory-main">
-            {/* LEFT SIDE */}
-
+            {/* INVENTORY LIST */}
             <section className="inventory-list-card">
               <div className="inventory-list-header">
                 <h2>Inventory List</h2>
@@ -352,7 +470,6 @@ const Inventory = () => {
                 <div className="inventory-search-area">
                   <div className="inventory-search">
                     <span>⌕</span>
-
                     <input
                       type="text"
                       placeholder="Search by product or SKU..."
@@ -370,11 +487,30 @@ const Inventory = () => {
                     <option>Low Stock</option>
                     <option>Out of Stock</option>
                   </select>
+
+                  <select
+                    value={categoryFilter}
+                    onChange={(e) => setCategoryFilter(e.target.value)}
+                  >
+                    {categories.map((category) => (
+                      <option key={category} value={category}>
+                        {category}
+                      </option>
+                    ))}
+                  </select>
+
+                  <select
+                    value={sortBy}
+                    onChange={(e) => setSortBy(e.target.value)}
+                  >
+                    <option value="name">Sort by Name</option>
+                    <option value="stock-low">Stock: Low to High</option>
+                    <option value="stock-high">Stock: High to Low</option>
+                  </select>
                 </div>
               </div>
 
               {/* TABLE */}
-
               {loading ? (
                 <div className="inventory-empty">Loading inventory...</div>
               ) : paginatedProducts.length === 0 ? (
@@ -397,14 +533,11 @@ const Inventory = () => {
 
                     <tbody>
                       {paginatedProducts.map((product) => {
-                        const stock = product.stockQuantity || 0;
-
+                        const stock = Number(product.stockQuantity) || 0;
                         const status = getStockStatus(stock);
 
                         return (
                           <tr key={product._id}>
-                            {/* PRODUCT */}
-
                             <td>
                               <div className="inventory-product">
                                 <div className="inventory-product-image">
@@ -420,13 +553,10 @@ const Inventory = () => {
 
                                 <div>
                                   <strong>{product.title}</strong>
-
                                   <small>{product.category || "Book"}</small>
                                 </div>
                               </div>
                             </td>
-
-                            {/* SKU */}
 
                             <td>
                               <span className="inventory-sku">
@@ -435,13 +565,10 @@ const Inventory = () => {
                               </span>
                             </td>
 
-                            {/* STOCK */}
-
                             <td>
                               <div className="stock-level">
                                 <div className="stock-number">
                                   <strong>{stock}</strong>
-
                                   <span>/ 200</span>
                                 </div>
 
@@ -459,8 +586,6 @@ const Inventory = () => {
                               </div>
                             </td>
 
-                            {/* STATUS */}
-
                             <td>
                               <span
                                 className={`stock-status ${status.className}`}
@@ -468,8 +593,6 @@ const Inventory = () => {
                                 {status.label}
                               </span>
                             </td>
-
-                            {/* ACTION */}
 
                             <td>
                               <button
@@ -488,7 +611,6 @@ const Inventory = () => {
               )}
 
               {/* PAGINATION */}
-
               {!loading && filteredProducts.length > 0 && (
                 <div className="inventory-pagination">
                   <span>
@@ -511,9 +633,7 @@ const Inventory = () => {
                     </button>
 
                     {Array.from(
-                      {
-                        length: Math.min(totalPages, 5),
-                      },
+                      { length: Math.min(totalPages, 5) },
                       (_, index) => index + 1,
                     ).map((page) => (
                       <button
@@ -538,17 +658,12 @@ const Inventory = () => {
               )}
             </section>
 
-            {/* =====================================
-                ADJUST STOCK
-            ====================================== */}
-
+            {/* ADJUST STOCK */}
             <aside className="adjust-stock-card">
               <h2>Adjust Stock</h2>
 
               {selectedProduct ? (
                 <>
-                  {/* SELECTED PRODUCT */}
-
                   <div className="selected-inventory-product">
                     <div className="selected-product-image">
                       {getProductImage(selectedProduct) ? (
@@ -563,12 +678,9 @@ const Inventory = () => {
 
                     <div>
                       <strong>{selectedProduct.title}</strong>
-
                       <small>Current: {selectedProduct.stockQuantity}</small>
                     </div>
                   </div>
-
-                  {/* ADJUSTMENT TYPE */}
 
                   <label>Adjustment Type</label>
 
@@ -597,19 +709,16 @@ const Inventory = () => {
                     </button>
                   </div>
 
-                  {/* QUANTITY */}
-
                   <label htmlFor="inventory-quantity">Quantity</label>
 
                   <input
                     id="inventory-quantity"
                     type="number"
                     min="1"
+                    step="1"
                     value={quantity}
                     onChange={(e) => setQuantity(e.target.value)}
                   />
-
-                  {/* REASON */}
 
                   <label htmlFor="inventory-reason">Reason</label>
 
@@ -619,17 +728,11 @@ const Inventory = () => {
                     onChange={(e) => setReason(e.target.value)}
                   >
                     <option value="Restock">Restock</option>
-
                     <option value="Damaged">Damaged</option>
-
                     <option value="Correction">Stock Correction</option>
-
                     <option value="Return">Customer Return</option>
-
                     <option value="Other">Other</option>
                   </select>
-
-                  {/* NOTES */}
 
                   <label htmlFor="inventory-notes">Notes (Optional)</label>
 
@@ -640,8 +743,6 @@ const Inventory = () => {
                     placeholder="Add a note..."
                     rows="4"
                   />
-
-                  {/* CONFIRM */}
 
                   <button
                     className="confirm-stock-button"
@@ -654,9 +755,7 @@ const Inventory = () => {
               ) : (
                 <div className="select-product-message">
                   <div>📦</div>
-
                   <h3>Select a product</h3>
-
                   <p>Click Update on any product to adjust its stock.</p>
                 </div>
               )}

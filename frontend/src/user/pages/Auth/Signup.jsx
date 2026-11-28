@@ -1,7 +1,9 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import AuthLayout from "../../components/AuthLayout/AuthLayout";
-import { signupUser } from "../../services/authService";
+import { signupUser, googleLoginUser } from "../../services/authService";
+import { GoogleLogin } from "@react-oauth/google";
+
 import "./auth.css";
 
 const Signup = () => {
@@ -70,6 +72,29 @@ const Signup = () => {
       );
     }
   };
+  const handleGoogleSuccess = async (credentialResponse) => {
+    try {
+      setPasswordError("");
+
+      const response = await googleLoginUser(credentialResponse.credential);
+
+      if (response.success) {
+        localStorage.setItem("token", response.token);
+        localStorage.setItem("user", JSON.stringify(response.user));
+
+        window.dispatchEvent(new Event("authChange"));
+
+        navigate("/home", { replace: true });
+      }
+    } catch (error) {
+      console.error("Google signup error:", error);
+
+      setPasswordError(
+        error.response?.data?.message ||
+          "Google signup failed. Please try again.",
+      );
+    }
+  };
   return (
     <AuthLayout
       imageLabel=""
@@ -82,13 +107,21 @@ const Signup = () => {
         <h2>Create an account</h2>
         <p>Begin your curated literary journey today.</p>
       </div>
-
-      {/* GOOGLE */}
-      <button className="google-btn" type="button">
-        <span className="google-icon">G</span>
-        Continue with Google
-      </button>
-
+      <div className="google-login-wrapper">
+        <GoogleLogin
+          onSuccess={handleGoogleSuccess}
+          onError={() => {
+            setPasswordError(
+              "Google signup was unsuccessful. Please try again.",
+            );
+          }}
+          theme="outline"
+          size="large"
+          text="continue_with"
+          shape="rectangular"
+          width="100%"
+        />
+      </div>
       <div className="or-divider">
         <span>OR REGISTER WITH EMAIL</span>
       </div>

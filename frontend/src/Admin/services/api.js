@@ -8,28 +8,44 @@ const api = axios.create({
   },
 });
 
-// Automatically logout deleted/blocked users
+// Automatically handle expired user and admin sessions
 api.interceptors.response.use(
   (response) => response,
   (error) => {
+    const status = error.response?.status;
+    const message = error.response?.data?.message;
+    const requestUrl = error.config?.url || "";
+
+    //
     if (
-      error.response?.status === 401 &&
-      (error.response?.data?.message === "Account no longer exists" ||
-        error.response?.data?.message ===
-          "Session expired. Please login again.")
+      status === 401 &&
+      requestUrl.includes("/admin/") &&
+      !requestUrl.includes("/admin/login")
     ) {
-      localStorage.removeItem("token");
-      localStorage.removeItem("user");
-      window.location.href = "/login";
+      localStorage.removeItem("adminToken");
+      localStorage.removeItem("admin");
+
+      if (window.location.pathname !== "/admin/login") {
+        window.location.replace("/admin/login");
+      }
+
+      return Promise.reject(error);
     }
 
     if (
-      error.response?.status === 403 &&
-      error.response?.data?.message === "Your account has been blocked."
+      status === 401 &&
+      (message === "Account no longer exists" ||
+        message === "Session expired. Please login again.")
     ) {
       localStorage.removeItem("token");
       localStorage.removeItem("user");
-      window.location.href = "/login";
+      window.location.replace("/login");
+    }
+
+    if (status === 403 && message === "Your account has been blocked.") {
+      localStorage.removeItem("token");
+      localStorage.removeItem("user");
+      window.location.replace("/login");
     }
 
     return Promise.reject(error);

@@ -2,7 +2,16 @@ import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import AdminNavbar from "../../components/AdminNavbar/AdminNavbar";
 import Sidebar from "../../components/Sidebar/Sidebar";
-import { Trash2 } from "lucide-react";
+import {
+  Trash2,
+  Download,
+  ChevronDown,
+  FileSpreadsheet,
+  FileText,
+} from "lucide-react";
+import * as XLSX from "xlsx";
+import jsPDF from "jspdf";
+import autoTable from "jspdf-autotable";
 import DeleteModal from "../../components/DeleteModal/DeleteModal";
 import { getProducts, deleteProduct } from "../../services/productService";
 import "./Products.css";
@@ -15,6 +24,7 @@ const Products = () => {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+
   const [deleteModal, setDeleteModal] = useState({
     isOpen: false,
     type: "confirm",
@@ -24,18 +34,11 @@ const Products = () => {
 
   const [deleteLoading, setDeleteLoading] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
-  // Filters
   const [selectedCategory, setSelectedCategory] = useState("All Categories");
-
   const [selectedStockStatus, setSelectedStockStatus] =
     useState("All Stock Status");
-
-  // Pagination
   const [currentPage, setCurrentPage] = useState(1);
-
-  // ========================================
-  // LOAD PRODUCTS
-  // ========================================
+  const [showExportMenu, setShowExportMenu] = useState(false);
 
   const loadProducts = async () => {
     try {
@@ -43,11 +46,9 @@ const Products = () => {
       setError("");
 
       const response = await getProducts();
-
       setProducts(response.products || []);
     } catch (error) {
       console.error("Load Products Error:", error);
-
       setError(error.response?.data?.message || "Failed to load products");
     } finally {
       setLoading(false);
@@ -58,10 +59,6 @@ const Products = () => {
     loadProducts();
   }, []);
 
-  // ========================================
-  // CATEGORY OPTIONS
-  // ========================================
-
   const categories = useMemo(() => {
     const categoryList = products
       .map((product) => product.category)
@@ -70,20 +67,15 @@ const Products = () => {
     return [...new Set(categoryList)];
   }, [products]);
 
-  // ========================================
-  // FILTER PRODUCTS
-  // ========================================
   const filteredProducts = useMemo(() => {
     let result = [...products];
 
-    // Category filter
     if (selectedCategory !== "All Categories") {
       result = result.filter(
         (product) => product.category === selectedCategory,
       );
     }
 
-    // Stock status filter
     if (selectedStockStatus === "In Stock") {
       result = result.filter(
         (product) => Number(product.stockQuantity || 0) > 10,
@@ -93,7 +85,6 @@ const Products = () => {
     if (selectedStockStatus === "Low Stock") {
       result = result.filter((product) => {
         const stock = Number(product.stockQuantity || 0);
-
         return stock > 0 && stock <= 10;
       });
     }
@@ -104,7 +95,6 @@ const Products = () => {
       );
     }
 
-    // Search filter
     if (searchTerm.trim() !== "") {
       const search = searchTerm.toLowerCase().trim();
 
@@ -120,9 +110,6 @@ const Products = () => {
 
     return result;
   }, [products, selectedCategory, selectedStockStatus, searchTerm]);
-  // ========================================
-  // PAGINATION
-  // ========================================
 
   const totalPages = Math.ceil(filteredProducts.length / PRODUCTS_PER_PAGE);
 
@@ -131,14 +118,9 @@ const Products = () => {
     currentPage * PRODUCTS_PER_PAGE,
   );
 
-  // Reset to page 1 when filters change
   useEffect(() => {
     setCurrentPage(1);
   }, [selectedCategory, selectedStockStatus]);
-
-  // ========================================
-  // DELETE PRODUCT
-  // ========================================
 
   const handleDelete = (id) => {
     setDeleteModal({
@@ -155,12 +137,12 @@ const Products = () => {
 
       await deleteProduct(deleteModal.id);
 
-      // Refresh products after successful deletion
       const response = await getProducts();
       const updatedProducts = response.products || [];
       setProducts(updatedProducts);
 
-      // Keep the current page valid after deletion
+      const search = searchTerm.trim().toLowerCase();
+
       const remainingFilteredCount = updatedProducts.filter((product) => {
         const matchesCategory =
           selectedCategory === "All Categories" ||
@@ -173,8 +155,6 @@ const Products = () => {
           (selectedStockStatus === "In Stock" && stock > 10) ||
           (selectedStockStatus === "Low Stock" && stock > 0 && stock <= 10) ||
           (selectedStockStatus === "Out of Stock" && stock <= 0);
-
-        const search = searchTerm.trim().toLowerCase();
 
         const matchesSearch =
           !search ||
@@ -218,10 +198,6 @@ const Products = () => {
     });
   };
 
-  // ========================================
-  // STOCK STATUS
-  // ========================================
-
   const getStockStatus = (stockQuantity) => {
     const stock = Number(stockQuantity || 0);
 
@@ -245,16 +221,97 @@ const Products = () => {
     };
   };
 
-  // ========================================
-  // PRODUCT IMAGE
-  // ========================================
-
   const getProductImage = (product) => {
     if (!product.images || product.images.length === 0) {
       return "";
     }
 
     return `http://localhost:5000${product.images[0]}`;
+  };
+
+  const getExportData = () => {
+    return filteredProducts.map((product) => ({
+      "Book Title": product.title || "",
+      Author: product.author || "",
+      ISBN: product.isbn || "",
+      Category: product.category || "",
+      "Price (INR)": Number(product.price || 0),
+      "Stock Quantity": Number(product.stockQuantity || 0),
+      "Stock Status": getStockStatus(product.stockQuantity).label,
+    }));
+  };
+
+  const handleExport = (format) => {
+    const exportData = getExportData();
+
+    if (exportData.length === 0) {
+      setShowExportMenu(false);
+      return;
+    }
+
+    const date = new Date().toISOString().slice(0, 10);
+
+    if (format === "excel") {
+      const worksheet = XLSX.utils.json_to_sheet(exportData);
+      const workbook = XLSX.utils.book_new();
+
+      XLSX.utils.book_append_sheet(workbook, worksheet, "Products");
+      XLSX.writeFile(workbook, `Booksy_Products_${date}.xlsx`);
+    }
+
+    if (format === "csv") {
+      const worksheet = XLSX.utils.json_to_sheet(exportData);
+      const csv = XLSX.utils.sheet_to_csv(worksheet);
+      const blob = new Blob(["\uFEFF" + csv], {
+        type: "text/csv;charset=utf-8;",
+      });
+
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+
+      link.href = url;
+      link.download = `Booksy_Products_${date}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }
+
+    if (format === "pdf") {
+      const doc = new jsPDF("landscape", "mm", "a4");
+
+      doc.setFontSize(18);
+      doc.setTextColor(0, 59, 47);
+      doc.text("Booksy - Products Report", 14, 18);
+
+      doc.setFontSize(10);
+      doc.setTextColor(100);
+      doc.text(`Generated on: ${date}`, 14, 25);
+      doc.text(`Total products: ${exportData.length}`, 14, 31);
+
+      autoTable(doc, {
+        startY: 38,
+        head: [Object.keys(exportData[0])],
+        body: exportData.map((item) => Object.values(item)),
+        theme: "grid",
+        styles: {
+          fontSize: 8,
+          cellPadding: 3,
+        },
+        headStyles: {
+          fillColor: [0, 59, 47],
+          textColor: 255,
+          fontStyle: "bold",
+        },
+        alternateRowStyles: {
+          fillColor: [245, 247, 244],
+        },
+      });
+
+      doc.save(`Booksy_Products_${date}.pdf`);
+    }
+
+    setShowExportMenu(false);
   };
 
   return (
@@ -265,43 +322,61 @@ const Products = () => {
         <Sidebar />
 
         <main className="products-content">
-          {/* ========================================
-              HEADER
-          ======================================== */}
-
           <div className="products-header">
             <div>
               <h1>Products</h1>
-
               <p>Manage your book catalog and inventory.</p>
             </div>
 
-            <button
-              className="add-product-button"
-              onClick={() => navigate("/admin/products/add")}
-            >
-              + Add Product
-            </button>
-          </div>
+            <div className="products-header-actions">
+              <div className="products-export">
+                <button
+                  type="button"
+                  className="products-export-button"
+                  onClick={() => setShowExportMenu((previous) => !previous)}
+                >
+                  <Download size={16} />
+                  Export
+                  <ChevronDown size={15} />
+                </button>
 
-          {/* ========================================
-              ERROR
-          ======================================== */}
+                {showExportMenu && (
+                  <div className="products-export-menu">
+                    <button type="button" onClick={() => handleExport("excel")}>
+                      <FileSpreadsheet size={16} />
+                      Export as Excel
+                    </button>
+
+                    <button type="button" onClick={() => handleExport("csv")}>
+                      <FileText size={16} />
+                      Export as CSV
+                    </button>
+
+                    <button type="button" onClick={() => handleExport("pdf")}>
+                      <FileText size={16} />
+                      Export as PDF
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              <button
+                className="add-product-button"
+                onClick={() => navigate("/admin/products/add")}
+              >
+                + Add Product
+              </button>
+            </div>
+          </div>
 
           {error && (
             <div className="products-error">
               {error}
-
               <button onClick={() => setError("")}>×</button>
             </div>
           )}
 
-          {/* ========================================
-              FILTERS
-          ======================================== */}
-
           <div className="products-filter-bar">
-            {/* CATEGORY */}
             <select
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
@@ -315,19 +390,16 @@ const Products = () => {
               ))}
             </select>
 
-            {/* STOCK STATUS */}
             <select
               value={selectedStockStatus}
               onChange={(e) => setSelectedStockStatus(e.target.value)}
             >
               <option value="All Stock Status">All Stock Status</option>
-
               <option value="In Stock">In Stock</option>
-
               <option value="Low Stock">Low Stock</option>
-
               <option value="Out of Stock">Out of Stock</option>
             </select>
+
             <div className="product-search">
               <span className="search-icon">⌕</span>
 
@@ -343,17 +415,12 @@ const Products = () => {
             </div>
           </div>
 
-          {/* ========================================
-              TABLE
-          ======================================== */}
-
           <div className="products-table-card">
             {loading ? (
               <div className="products-message">Loading products...</div>
             ) : paginatedProducts.length === 0 ? (
               <div className="products-message">
                 <h3>No products found</h3>
-
                 <p>Try changing your category or stock status filter.</p>
               </div>
             ) : (
@@ -375,8 +442,6 @@ const Products = () => {
 
                     return (
                       <tr key={product._id}>
-                        {/* BOOK */}
-
                         <td>
                           <div className="product-book">
                             <div className="product-image">
@@ -394,11 +459,7 @@ const Products = () => {
                           </div>
                         </td>
 
-                        {/* AUTHOR */}
-
                         <td>{product.author}</td>
-
-                        {/* CATEGORY */}
 
                         <td>
                           <span className="product-category">
@@ -406,28 +467,19 @@ const Products = () => {
                           </span>
                         </td>
 
-                        {/* PRICE */}
-
                         <td>₹{product.price}</td>
-
-                        {/* STOCK */}
 
                         <td>
                           <span
                             className={`product-stock-status ${stockStatus.className}`}
                           >
                             <span className="stock-dot">•</span>
-
                             {stockStatus.label}
                           </span>
                         </td>
 
-                        {/* ACTIONS */}
-
                         <td>
                           <div className="product-actions">
-                            {/* VIEW */}
-
                             <button
                               title="View"
                               onClick={() =>
@@ -436,8 +488,6 @@ const Products = () => {
                             >
                               ◉
                             </button>
-
-                            {/* EDIT */}
 
                             <button
                               title="Edit"
@@ -448,7 +498,6 @@ const Products = () => {
                               ✎
                             </button>
 
-                            {/* DELETE */}
                             <button
                               type="button"
                               className="delete-button"
@@ -466,10 +515,6 @@ const Products = () => {
               </table>
             )}
 
-            {/* ========================================
-                PAGINATION
-            ======================================== */}
-
             {!loading && filteredProducts.length > 0 && (
               <div className="products-pagination">
                 <span>
@@ -482,8 +527,6 @@ const Products = () => {
                 </span>
 
                 <div className="pagination-buttons">
-                  {/* PREVIOUS */}
-
                   <button
                     disabled={currentPage === 1}
                     onClick={() =>
@@ -492,8 +535,6 @@ const Products = () => {
                   >
                     ‹
                   </button>
-
-                  {/* PAGE NUMBERS */}
 
                   {Array.from(
                     { length: totalPages },
@@ -507,8 +548,6 @@ const Products = () => {
                       {page}
                     </button>
                   ))}
-
-                  {/* NEXT */}
 
                   <button
                     disabled={currentPage === totalPages}
@@ -524,6 +563,7 @@ const Products = () => {
           </div>
         </main>
       </div>
+
       <DeleteModal
         isOpen={deleteModal.isOpen}
         type={deleteModal.type}

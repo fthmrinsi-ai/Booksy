@@ -4,9 +4,18 @@
 
 .checkout-page {
   min-height: 100vh;
+  width: 100%;
+  min-width: 0;
   background: #f7ebeb;
   display: flex;
   flex-direction: column;
+  overflow-x: hidden;
+}
+
+.checkout-page *,
+.checkout-page *::before,
+.checkout-page *::after {
+  box-sizing: border-box;
 }
 
 /* =========================================
@@ -16,9 +25,9 @@
 .checkout-main {
   width: 100%;
   max-width: 2380px;
+  min-width: 0;
   margin: 0 auto;
   padding: 115px 30px 70px;
-  box-sizing: border-box;
   flex: 1;
 }
 
@@ -29,8 +38,10 @@
 .checkout-title h1 {
   margin: 0 0 6px;
   color: #234d29;
-  font-size: 50px;
+  font-size: clamp(28px, 3.5vw, 50px);
   font-weight: 700;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
 }
 
 .checkout-title p {
@@ -51,6 +62,7 @@
   background: #fff4f4;
   color: #b42318;
   font-size: 15px;
+  overflow-wrap: anywhere;
 }
 
 /* =========================================
@@ -62,12 +74,15 @@
   grid-template-columns: minmax(0, 1fr) 330px;
   gap: 22px;
   align-items: start;
+  width: 100%;
+  min-width: 0;
 }
 
 .checkout-left {
   display: flex;
   flex-direction: column;
   gap: 18px;
+  min-width: 0;
 }
 
 /* =========================================
@@ -75,26 +90,33 @@
 ========================================= */
 
 .checkout-card {
+  width: 100%;
+  min-width: 0;
   background: #ffffff;
   border: 1px solid #e1e6e1;
   border-radius: 5px;
   padding: 22px;
-  box-sizing: border-box;
 }
 
 .checkout-card-header {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 20px;
+  flex-wrap: wrap;
+  gap: 14px 20px;
   margin-bottom: 18px;
+}
+
+.checkout-card-header > div {
+  min-width: 0;
 }
 
 .checkout-card-header h2 {
   margin: 0 0 5px;
   color: #263f2b;
-  font-size: 25px;
+  font-size: clamp(20px, 2vw, 25px);
   font-weight: 600;
+  line-height: 1.25;
 }
 
 .checkout-card-header p {
@@ -112,14 +134,15 @@
   border-radius: 4px;
   background: #ffffff;
   color: #205b2c;
-  height: 34px;
-  padding: 0 13px;
-  display: flex;
+  min-height: 36px;
+  padding: 6px 13px;
+  display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 15px;
+  font-size: 14px;
   cursor: pointer;
   white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .add-address-top-btn:hover {
@@ -138,12 +161,15 @@
 
 .address-card {
   position: relative;
+  min-width: 0;
   border: 1px solid #dfe4df;
   border-radius: 4px;
   padding: 15px;
   background: #ffffff;
   cursor: pointer;
-  transition: 0.2s ease;
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease;
 }
 
 .address-card:hover {
@@ -159,12 +185,13 @@
   min-height: 26px;
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 7px;
   margin-bottom: 9px;
 }
 
 .address-label {
-  font-size: 18px;
+  font-size: 17px;
   font-weight: 600;
   color: #333;
 }
@@ -174,7 +201,7 @@
   border-radius: 10px;
   background: #e6f2e8;
   color: #205b2c;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 600;
 }
 
@@ -188,20 +215,23 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
 }
 
 .address-card h3 {
   margin: 0 0 7px;
   color: #222;
-  font-size: 20px;
+  font-size: 18px;
   font-weight: 600;
+  overflow-wrap: anywhere;
 }
 
 .address-card p {
   margin: 3px 0;
   color: #666;
-  font-size: 17px;
-  line-height: 1.4;
+  font-size: 15px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
 }
 
 .address-phone {
@@ -212,6 +242,7 @@
 
 .address-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 12px;
   margin-top: 12px;
   padding-top: 10px;
@@ -223,10 +254,10 @@
   background: transparent;
   color: #205b2c;
   padding: 0;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 17px;
+  font-size: 15px;
   cursor: pointer;
 }
 
@@ -244,8 +275,9 @@
 
 .add-address-button {
   width: 100%;
-  height: 38px;
+  min-height: 38px;
   margin-top: 13px;
+  padding: 8px 12px;
   border: 1px dashed #b7c7b9;
   border-radius: 4px;
   background: #ffffff;
@@ -254,7 +286,7 @@
   align-items: center;
   justify-content: center;
   gap: 7px;
-  font-size: 12px;
+  font-size: 13px;
   cursor: pointer;
 }
 
@@ -309,7 +341,6 @@
   align-items: center;
   gap: 12px;
   cursor: pointer;
-  box-sizing: border-box;
 }
 
 .payment-option.selected {
@@ -351,16 +382,19 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
+  min-width: 0;
 }
 
 .payment-content strong {
   color: #303a31;
-  font-size: 17px;
+  font-size: 16px;
+  overflow-wrap: anywhere;
 }
 
 .payment-content span {
   color: #858585;
   font-size: 14px;
+  overflow-wrap: anywhere;
 }
 
 /* =========================================
@@ -370,17 +404,18 @@
 .checkout-summary {
   position: sticky;
   top: 95px;
+  width: 100%;
+  min-width: 0;
   background: #ffffff;
   border: 1px solid #e1e6e1;
   border-radius: 5px;
   padding: 20px;
-  box-sizing: border-box;
 }
 
 .checkout-summary h2 {
   margin: 0 0 17px;
   color: #263f2b;
-  font-size: 25px;
+  font-size: clamp(20px, 2vw, 25px);
   font-weight: 600;
 }
 
@@ -396,17 +431,19 @@
 
 .checkout-product {
   display: grid;
-  grid-template-columns: 48px minmax(0, 1fr) auto;
+  grid-template-columns: 64px minmax(0, 1fr) auto;
   gap: 10px;
   align-items: center;
+  min-width: 0;
 }
 
 .checkout-product img {
-  width: 100px;
+  width: 64px;
   height: 72px;
   border-radius: 2px;
   object-fit: cover;
   background: #f2f2f2;
+  display: block;
 }
 
 .checkout-product-info {
@@ -416,9 +453,8 @@
 .checkout-product-info h3 {
   margin: 0 0 3px;
   color: #333;
-  font-size: 17px;
+  font-size: 16px;
   font-weight: 600;
-
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -427,8 +463,7 @@
 .checkout-product-info p {
   margin: 0 0 4px;
   color: #777;
-  font-size: 14px;
-
+  font-size: 13px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -436,7 +471,7 @@
 
 .checkout-product-info span {
   color: #777;
-  font-size: 15px;
+  font-size: 14px;
 }
 
 .checkout-product > strong {
@@ -459,14 +494,16 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 12px;
   margin-bottom: 10px;
   color: #6d6d6d;
-  font-size: 16px;
+  font-size: 15px;
 }
 
 .summary-row strong {
   color: #444;
   font-weight: 500;
+  white-space: nowrap;
 }
 
 .summary-row.discount-row strong {
@@ -481,14 +518,16 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 12px;
   color: #303a31;
-  font-size: 21px;
+  font-size: 19px;
   font-weight: 600;
 }
 
 .summary-total strong {
   color: #205b2c;
-  font-size: 25px;
+  font-size: 23px;
+  white-space: nowrap;
 }
 
 /* =========================================
@@ -497,19 +536,20 @@
 
 .place-order-button {
   width: 100%;
-  height: 42px;
+  min-height: 42px;
   margin-top: 18px;
+  padding: 8px 14px;
   border: none;
   border-radius: 4px;
   background: #205b2c;
   color: #ffffff;
-  font-size: 20px;
+  font-size: 18px;
   font-weight: 600;
   cursor: pointer;
-  transition: 0.2s ease;
+  transition: background 0.2s ease;
 }
 
-.place-order-button:hover {
+.place-order-button:hover:not(:disabled) {
   background: #17451f;
 }
 
@@ -544,13 +584,14 @@
 .checkout-empty h1 {
   margin: 0 0 8px;
   color: #234d29;
-  font-size: 49px;
+  font-size: clamp(28px, 4vw, 49px);
+  line-height: 1.15;
 }
 
 .checkout-empty p {
   margin: 0 0 20px;
   color: #777;
-  font-size: 19px;
+  font-size: 17px;
 }
 
 .checkout-empty button {
@@ -559,7 +600,7 @@
   padding: 10px 22px;
   background: #205b2c;
   color: #ffffff;
-  font-size: 19px;
+  font-size: 16px;
   cursor: pointer;
 }
 
@@ -571,14 +612,12 @@
   position: fixed;
   inset: 0;
   z-index: 9999;
-
   background: rgba(0, 0, 0, 0.45);
-
   display: flex;
   align-items: center;
   justify-content: center;
-
   padding: 20px;
+  overflow-y: auto;
 }
 
 .address-modal {
@@ -586,12 +625,9 @@
   max-width: 550px;
   max-height: 90vh;
   overflow-y: auto;
-
   background: #ffffff;
   border-radius: 8px;
   padding: 24px;
-  box-sizing: border-box;
-
   box-shadow: 0 15px 45px rgba(0, 0, 0, 0.2);
 }
 
@@ -599,6 +635,7 @@
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
+  gap: 12px;
   margin-bottom: 20px;
 }
 
@@ -611,7 +648,7 @@
 .address-modal-header p {
   margin: 0;
   color: #888;
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .address-modal-header > button {
@@ -624,10 +661,10 @@
   color: #555;
   font-size: 20px;
   cursor: pointer;
-
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
 }
 
 .address-modal-header > button:hover {
@@ -646,12 +683,13 @@
   display: block;
   margin-bottom: 7px;
   color: #444;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
 }
 
 .address-type-buttons {
   display: flex;
+  flex-wrap: wrap;
   gap: 7px;
 }
 
@@ -661,7 +699,7 @@
   background: #ffffff;
   color: #666;
   padding: 7px 15px;
-  font-size: 11px;
+  font-size: 12px;
   cursor: pointer;
 }
 
@@ -684,32 +722,27 @@
 
 .form-group {
   margin-bottom: 14px;
+  min-width: 0;
 }
 
 .form-group label {
   display: block;
   margin-bottom: 6px;
   color: #444;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
 }
 
 .form-group input,
 .form-group textarea {
   width: 100%;
-  box-sizing: border-box;
-
   border: 1px solid #d9ded9;
   border-radius: 4px;
-
   background: #ffffff;
   color: #333;
-
   padding: 10px 11px;
-
   font-family: inherit;
-  font-size: 11px;
-
+  font-size: 13px;
   outline: none;
 }
 
@@ -737,7 +770,7 @@
   gap: 8px;
   margin: 4px 0 20px;
   color: #555;
-  font-size: 11px;
+  font-size: 12px;
   cursor: pointer;
 }
 
@@ -752,6 +785,7 @@
 .address-modal-actions {
   display: flex;
   justify-content: flex-end;
+  flex-wrap: wrap;
   gap: 9px;
   padding-top: 15px;
   border-top: 1px solid #eeeeee;
@@ -762,7 +796,7 @@
   height: 36px;
   padding: 0 18px;
   border-radius: 4px;
-  font-size: 11px;
+  font-size: 12px;
   cursor: pointer;
 }
 
@@ -792,7 +826,7 @@
 
 @media (max-width: 950px) {
   .checkout-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .checkout-summary {
@@ -802,11 +836,15 @@
 
 @media (max-width: 700px) {
   .checkout-main {
-    padding: 100px 18px 50px;
+    padding: 90px 18px 50px;
+  }
+
+  .checkout-title {
+    margin-bottom: 22px;
   }
 
   .address-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .checkout-card {
@@ -823,18 +861,36 @@
   }
 
   .form-row {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 0;
+  }
+
+  .address-modal-actions button {
+    flex: 1 1 auto;
   }
 }
 
 @media (max-width: 480px) {
+  .checkout-main {
+    padding: 82px 14px 40px;
+  }
+
   .checkout-title h1 {
-    font-size: 25px;
+    font-size: 26px;
   }
 
   .checkout-summary {
     padding: 16px;
+  }
+
+  .checkout-product {
+    grid-template-columns: 52px minmax(0, 1fr) auto;
+    gap: 8px;
+  }
+
+  .checkout-product img {
+    width: 52px;
+    height: 62px;
   }
 
   .address-modal {

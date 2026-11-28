@@ -1,98 +1,297 @@
+/* =========================================
+   CATEGORY STRIP
+========================================= */
+
 .category-strip {
   width: 100%;
-  background: #f5f0e6;
-  padding: 28px 40px;
+  min-width: 0;
+  padding: 10px 0 30px;
+  background: transparent;
+  box-sizing: border-box;
 }
 
-.category-strip-container {
+/* Main row: left arrow, categories, right arrow */
+.category-strip-inner {
   width: 100%;
-  max-width: 1400px;
+  min-width: 0;
+  max-width: none;
   margin: 0 auto;
-
-  display: flex;
-  align-items: start;
-  justify-content: start;
-  gap: 55px;
-
-  overflow-x: auto;
-  scrollbar-width: none;
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) 36px;
+  align-items: center;
+  gap: 20px;
+  box-sizing: border-box;
 }
 
-.category-strip-container::-webkit-scrollbar {
+/* =========================================
+   CAROUSEL VIEWPORT
+========================================= */
+
+.category-strip-viewport {
+  width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-behavior: smooth;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  -webkit-overflow-scrolling: touch;
+
+  /* Used to calculate exact card width inside the scroll viewport */
+  container-type: inline-size;
+}
+
+.category-strip-viewport::-webkit-scrollbar {
   display: none;
 }
 
-.category-item {
+/* =========================================
+   CATEGORY CONTAINER
+========================================= */
+
+.category-strip-container {
+  width: max-content;
+  min-width: 100%;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  gap: 18px;
+  box-sizing: border-box;
+}
+
+/* =========================================
+   CATEGORY CARD
+   EXACTLY 10 CARDS VISIBLE ON DESKTOP
+   (10 cards = 9 gaps * 18px = 162px)
+========================================= */
+
+.category-card {
+  flex: 0 0 calc((100cqw - 162px) / 10);
+  min-width: 0;
+  scroll-snap-align: start;
   border: none;
+  outline: none;
   background: transparent;
   padding: 0;
-
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 10px;
-
   cursor: pointer;
-  flex-shrink: 0;
-}
-
-.category-image {
-  width: 105px;
-  height: 105px;
-
-  border-radius: 10%;
-  overflow: hidden;
-
-  background: #f1ece3;
-
+  box-sizing: border-box;
   transition: transform 0.25s ease;
 }
 
-.category-image img {
+/* =========================================
+   CATEGORY IMAGE
+========================================= */
+
+.category-card-image {
   width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #fffdf8;
+  box-shadow: 0 4px 12px rgba(0, 40, 27, 0.07);
+  transition: box-shadow 0.25s ease;
 }
 
-.category-placeholder {
+.category-card-image img {
   width: 100%;
   height: 100%;
+  display: block;
+  object-fit: cover;
+  object-position: center;
+}
 
+/* Image placeholder */
+
+.category-card-placeholder {
+  width: 100%;
+  height: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
-
-  font-size: 35px;
+  font-size: 26px;
 }
 
-.category-item span {
-  font-size: 16px;
+/* =========================================
+   CATEGORY NAME
+========================================= */
+
+.category-card-name {
+  width: 100%;
+  min-width: 0;
+  color: #092c22;
+  font-size: 13px;
   font-weight: 600;
-  color: #173b2b;
+  line-height: 1.3;
+  text-align: center;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.category-item:hover .category-image {
-  transform: translateY(-5px);
+/* =========================================
+   HOVER EFFECT
+========================================= */
+
+.category-card:hover {
+  transform: translateY(-3px);
 }
 
-@media (max-width: 768px) {
-  .category-strip {
-    padding: 22px 20px;
+.category-card:hover .category-card-image {
+  box-shadow: 0 8px 18px rgba(0, 40, 27, 0.15);
+}
+
+/* =========================================
+   ARROW BUTTONS
+========================================= */
+
+.category-arrow {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: #003c2c;
+  color: #fffdf7;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition:
+    background 0.25s ease,
+    transform 0.25s ease;
+}
+
+.category-arrow:hover {
+  background: #a87531;
+  transform: scale(1.06);
+}
+
+.category-arrow:focus-visible,
+.category-card:focus-visible {
+  outline: 2px solid #a87531;
+  outline-offset: 3px;
+}
+
+/* =========================================
+   TABLET
+   6 CARDS VISIBLE
+   (6 cards = 5 gaps * 12px = 60px)
+========================================= */
+
+@media (max-width: 1100px) {
+  .category-strip-inner {
+    grid-template-columns: 34px minmax(0, 1fr) 34px;
+    gap: 10px;
   }
 
   .category-strip-container {
-    justify-content: flex-start;
-    gap: 30px;
+    gap: 12px;
   }
 
-  .category-image {
-    width: 80px;
-    height: 80px;
+  .category-card {
+    flex: 0 0 calc((100cqw - 60px) / 6);
   }
 
-  .category-item span {
-    font-size: 14px;
+  .category-card-name {
+    font-size: 12px;
+  }
+
+  .category-arrow {
+    width: 34px;
+    height: 34px;
+  }
+}
+
+/* =========================================
+   MOBILE
+   4 CARDS VISIBLE
+   (4 cards = 3 gaps * 10px = 30px)
+========================================= */
+
+@media (max-width: 768px) {
+  .category-strip {
+    padding: 8px 0 24px;
+  }
+
+  .category-strip-inner {
+    grid-template-columns: 30px minmax(0, 1fr) 30px;
+    gap: 8px;
+  }
+
+  .category-strip-container {
+    gap: 10px;
+  }
+
+  .category-card {
+    flex: 0 0 calc((100cqw - 30px) / 4);
+    gap: 7px;
+  }
+
+  .category-card-image {
+    border-radius: 10px;
+  }
+
+  .category-card-placeholder {
+    font-size: 20px;
+  }
+
+  .category-card-name {
+    font-size: 11px;
+  }
+
+  .category-arrow {
+    width: 30px;
+    height: 30px;
+  }
+
+  .category-arrow svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+/* =========================================
+   SMALL MOBILE
+   3 CARDS VISIBLE
+   (3 cards = 2 gaps * 8px = 16px)
+========================================= */
+
+@media (max-width: 420px) {
+  .category-strip-inner {
+    grid-template-columns: 26px minmax(0, 1fr) 26px;
+    gap: 6px;
+  }
+
+  .category-strip-container {
+    gap: 8px;
+  }
+
+  .category-card {
+    flex: 0 0 calc((100cqw - 16px) / 3);
+    gap: 6px;
+  }
+
+  .category-card-image {
+    border-radius: 9px;
+  }
+
+  .category-card-name {
+    font-size: 10.5px;
+  }
+
+  .category-arrow {
+    width: 26px;
+    height: 26px;
+  }
+
+  .category-arrow svg {
+    width: 14px;
+    height: 14px;
   }
 }

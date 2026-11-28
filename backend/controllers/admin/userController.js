@@ -1,5 +1,5 @@
 const User = require("../../models/User");
-
+const Order = require("../../models/Order");
 // GET ALL USERS
 const getUsers = async (req, res) => {
   try {
@@ -37,9 +37,40 @@ const getUsers = async (req, res) => {
     });
   }
 };
+const getUserDetails = async (req, res) => {
+  try {
+    const { id } = req.params;
 
-// DELETE
-// DELETE USER
+    const user = await User.findById(id).select(
+      "-password -verificationOTP -verificationOTPExpires -resetOTP -resetOTPExpires -changePasswordOTP -changePasswordOTPExpires -pendingPasswordHash -emailChangeOTP -emailChangeOTPExpires",
+    );
+
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: "Customer not found",
+      });
+    }
+
+    const orders = await Order.find({ user: id }).sort({
+      createdAt: -1,
+    });
+
+    res.status(200).json({
+      success: true,
+      user,
+      orders,
+      totalOrders: orders.length,
+    });
+  } catch (error) {
+    console.error("Get User Details Error:", error);
+
+    res.status(500).json({
+      success: false,
+      message: "Unable to load customer details",
+    });
+  }
+};
 
 const deleteUser = async (req, res) => {
   try {
@@ -124,4 +155,5 @@ module.exports = {
   getUsers,
   deleteUser,
   toggleUserBlock,
+  getUserDetails,
 };

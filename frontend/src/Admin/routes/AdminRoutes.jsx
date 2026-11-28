@@ -16,7 +16,10 @@ import Inventory from "../pages/Inventory/Inventory";
 import EditCategory from "../pages/Categories/EditCategory";
 import Orders from "../pages/Orders/Orders";
 import ProtectedRoute from "../components/ProtectedRoute/ProtectedRoute";
-
+import OrderDetails from "../pages/Orders/OrderDetails";
+import UserDetails from "../pages/Users/UserDetails";
+import Analytics from "../pages/Analytics/Analytics";
+import AdminDetails from "../pages/AdminDetails/AdminDetails";
 const AdminRoutes = () => {
   return (
     <Routes>
@@ -39,6 +42,10 @@ const AdminRoutes = () => {
         <Route path="/categories/:id/edit" element={<EditCategory />} />
         <Route path="/products/:id/edit" element={<EditProduct />} />
         <Route path="/orders" element={<Orders />} />
+        <Route path="/orders/:id" element={<OrderDetails />} />
+        <Route path="/users/:id" element={<UserDetails />} />
+        <Route path="/analytics" element={<Analytics />} />
+        <Route path="/details" element={<AdminDetails />} />
       </Route>
     </Routes>
   );

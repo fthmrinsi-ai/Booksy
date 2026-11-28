@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import {
   LayoutDashboard,
   Package,
@@ -5,19 +6,32 @@ import {
   Warehouse,
   ShoppingCart,
   Users,
-  Wallet,
   BarChart3,
-  Settings,
-  CreditCard,
-  Info,
+  LogOut,
+  X,
 } from "lucide-react";
-import { Link } from "react-router-dom";
-import { useNavigate } from "react-router-dom";
+import { NavLink, useNavigate, useLocation } from "react-router-dom";
 import { adminLogout } from "../../services/adminAuthService";
 import "./Sidebar.css";
 
 const Sidebar = () => {
   const navigate = useNavigate();
+  const location = useLocation();
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  useEffect(() => {
+    const openSidebar = () => setMobileOpen(true);
+
+    window.addEventListener("admin-sidebar-toggle", openSidebar);
+
+    return () => {
+      window.removeEventListener("admin-sidebar-toggle", openSidebar);
+    };
+  }, []);
+
+  useEffect(() => {
+    setMobileOpen(false);
+  }, [location.pathname]);
 
   const handleLogout = async () => {
     try {
@@ -27,86 +41,106 @@ const Sidebar = () => {
     } finally {
       localStorage.removeItem("adminToken");
       localStorage.removeItem("admin");
-
-      navigate("/admin/login", {
-        replace: true,
-      });
+      navigate("/admin/login", { replace: true });
     }
   };
 
+  const menuItems = [
+    {
+      title: "Dashboard",
+      path: "/admin/dashboard",
+      icon: LayoutDashboard,
+    },
+    {
+      title: "Products",
+      path: "/admin/products",
+      icon: Package,
+    },
+    {
+      title: "Category",
+      path: "/admin/categories",
+      icon: Shapes,
+    },
+    {
+      title: "Inventory",
+      path: "/admin/inventory",
+      icon: Warehouse,
+    },
+    {
+      title: "Orders",
+      path: "/admin/orders",
+      icon: ShoppingCart,
+    },
+    {
+      title: "Users",
+      path: "/admin/users",
+      icon: Users,
+    },
+    {
+      title: "Analytics",
+      path: "/admin/analytics",
+      icon: BarChart3,
+    },
+  ];
+
   return (
-    <aside className="admin-sidebar">
-      {/* LOGO */}
-      <div className="sidebar-logo">
-        <span className="logo-icon">▰</span>
-        <span>Booksy</span>
-      </div>
+    <>
+      {mobileOpen && (
+        <div
+          className="admin-sidebar-overlay"
+          onClick={() => setMobileOpen(false)}
+        />
+      )}
 
-      {/* MAIN MENU */}
-      <nav className="sidebar-menu">
-        <Link to="/admin/dashboard" className="sidebar-item">
-          <LayoutDashboard size={15} />
-          <span>Dashboard</span>
-        </Link>
+      <aside className={`admin-sidebar ${mobileOpen ? "mobile-open" : ""}`}>
+        <div className="sidebar-top">
+          <div className="sidebar-logo">
+            <span className="logo-icon">▰</span>
+            <span>Booksy</span>
+          </div>
 
-        <Link to="/admin/products" className="sidebar-item">
-          <Package size={15} />
-          <span>Products</span>
-        </Link>
-
-        <Link to="/admin/categories" className="sidebar-item">
-          <Shapes size={15} />
-          <span>Category</span>
-        </Link>
-
-        <Link to="/admin/inventory" className="sidebar-item">
-          <Warehouse size={15} />
-          <span>Inventory</span>
-        </Link>
-
-        <Link to="/admin/orders" className="sidebar-item">
-          <ShoppingCart size={15} />
-          <span>Orders</span>
-        </Link>
-
-        <Link to="/admin/users" className="sidebar-item">
-          <Users size={15} />
-          <span>Users</span>
-        </Link>
-
-        <a className="sidebar-item">
-          <Wallet size={15} />
-          <span>Wallet</span>
-        </a>
-
-        <a className="sidebar-item">
-          <BarChart3 size={15} />
-          <span>Analytics</span>
-        </a>
-
-        <a className="sidebar-item">
-          <Settings size={15} />
-          <span>Settings</span>
-        </a>
-
-        {/* SETTINGS SUBMENU */}
-        <div className="sidebar-submenu">
-          <a>
-            <CreditCard size={11} />
-            <span>Payment</span>
-          </a>
-
-          <a>
-            <Info size={11} />
-            <span>About</span>
-          </a>
+          <button
+            className="sidebar-close-button"
+            type="button"
+            onClick={() => setMobileOpen(false)}
+            aria-label="Close sidebar"
+          >
+            <X size={22} />
+          </button>
         </div>
 
-        <button type="button" onClick={handleLogout}>
-          Logout
-        </button>
-      </nav>
-    </aside>
+        <nav className="sidebar-menu">
+          <div className="sidebar-menu-items">
+            {menuItems.map((item) => {
+              const Icon = item.icon;
+
+              return (
+                <NavLink
+                  key={item.path}
+                  to={item.path}
+                  end={item.path === "/admin/dashboard"}
+                  className={({ isActive }) =>
+                    `sidebar-item ${isActive ? "active" : ""}`
+                  }
+                >
+                  <Icon size={19} strokeWidth={1.8} />
+                  <span>{item.title}</span>
+                </NavLink>
+              );
+            })}
+          </div>
+
+          <button
+            type="button"
+            className="sidebar-item sidebar-logout"
+            onClick={handleLogout}
+          >
+            <LogOut size={19} strokeWidth={1.8} />
+            <span>Logout</span>
+          </button>
+        </nav>
+      </aside>
+    </>
   );
 };
 

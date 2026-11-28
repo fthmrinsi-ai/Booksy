@@ -9,12 +9,13 @@ import {
   LogOut,
 } from "lucide-react";
 
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 
 import "./Sidebar.css";
 
-const ProfileSidebar = ({ activeItem = "profile" }) => {
+const ProfileSidebar = () => {
   const navigate = useNavigate();
+  const location = useLocation();
 
   const menuItems = [
     {
@@ -42,17 +43,12 @@ const ProfileSidebar = ({ activeItem = "profile" }) => {
       path: "/profile/addresses",
     },
     {
-      id: "notifications",
-      label: "Notifications",
-      icon: Bell,
-      path: "/profile/notifications",
-    },
-    {
       id: "refer",
       label: "Refer & Earn",
       icon: Gift,
       path: "/profile/refer",
     },
+
     {
       id: "security",
       label: "Security & Password",
@@ -60,6 +56,14 @@ const ProfileSidebar = ({ activeItem = "profile" }) => {
       path: "/profile/security",
     },
   ];
+
+  const getActiveItem = () => {
+    const currentPath = location.pathname;
+
+    return menuItems.find((item) => item.path === currentPath)?.id || "profile";
+  };
+
+  const activeItem = getActiveItem();
 
   const handleLogout = () => {
     localStorage.removeItem("token");
@@ -77,9 +81,7 @@ const ProfileSidebar = ({ activeItem = "profile" }) => {
   };
 
   const user = getUser();
-
   const userName = user?.name || "My Account";
-
   const initial = userName.charAt(0).toUpperCase();
 
   return (
@@ -124,7 +126,6 @@ const ProfileSidebar = ({ activeItem = "profile" }) => {
           onClick={handleLogout}
         >
           <LogOut size={15} />
-
           <span>Logout</span>
         </button>
       </nav>

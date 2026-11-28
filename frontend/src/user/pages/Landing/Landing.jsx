@@ -11,9 +11,8 @@ import "./Landing.css";
 import HomeNavbar from "../../components/HomeNavbar/HomeNavbar";
 import Footer from "../../components/Footer/Footer";
 import CategoryStrip from "../../components/CategoryStrip/CategoryStrip";
-import heroBg from "../../../assets/landing/landing-books.png";
-import purposeBg from "../../../assets/landing/landing-center.jpg";
-import bottomBanner from "../../../assets/landing/landing-books.png";
+import heroBg from "../../../assets/landing/landing-hero.png";
+import purposeBg from "../../../assets/landing/landing-center.png";
 
 const benefits = [
   {
@@ -103,7 +102,6 @@ function Landing() {
           </div>
         </div>
       </section>
-
       {/* ================= CATEGORIES ================= */}
       <section className="categories-section" id="categories">
         <div className="section-container">
@@ -114,7 +112,6 @@ function Landing() {
           <CategoryStrip />
         </div>
       </section>
-
       {/* ================= PURPOSE ================= */}
       <section className="purpose-section" id="purpose">
         <div className="purpose-copy">
@@ -125,9 +122,7 @@ function Landing() {
           <h2>
             A Kinder,
             <br />
-            Brighter World
-            <br />
-            Through Books
+            Brighter World Through Books
           </h2>
 
           <p className="purpose-description">
@@ -163,7 +158,6 @@ function Landing() {
           </div>
         </div>
       </section>
-
       {/* ================= BENEFITS ================= */}
       <section className="benefits-section">
         <h2>Why Readers Choose Booksy</h2>
@@ -186,43 +180,6 @@ function Landing() {
         </div>
       </section>
 
-      {/* ================= BOTTOM BANNER ================= */}
-      <section
-        className="chapter-banner"
-        style={{ backgroundImage: `url(${bottomBanner})` }}
-      >
-        <div className="banner-overlay" />
-
-        <div className="banner-content">
-          <p className="eyebrow">START YOUR NEXT CHAPTER</p>
-
-          <h2>
-            Find a Story
-            <br />
-            That Feels Like Home
-          </h2>
-
-          <p>
-            From timeless classics to new favorites,
-            <br />
-            there's a book waiting for you.
-          </p>
-
-          <a href="/books" className="button banner-button">
-            Explore Books <ArrowRight size={16} />
-          </a>
-        </div>
-
-        <p className="banner-handwriting">
-          Good
-          <br />
-          Books
-          <br />
-          Brighter
-          <br />
-          Days ♡
-        </p>
-      </section>
       <Footer />
     </div>
   );

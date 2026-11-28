@@ -11,7 +11,7 @@ const createAdmin = async () => {
     console.log("MongoDB connected");
 
     const existingAdmin = await Admin.findOne({
-      email: "admin@booksy.com",
+      email: "fthmrinsi@gmail.com",
     });
 
     if (existingAdmin) {
@@ -19,19 +19,16 @@ const createAdmin = async () => {
       process.exit();
     }
 
-    const hashedPassword = await bcrypt.hash(
-      "Admin@123",
-      10
-    );
+    const hashedPassword = await bcrypt.hash("Admin@123", 10);
 
     const admin = await Admin.create({
       name: "Booksy Admin",
-      email: "admin@booksy.com",
+      email: "fthmrinsi@gmail.com",
       password: hashedPassword,
     });
 
     console.log("Admin created successfully");
-    console.log("Email: admin@booksy.com");
+    console.log("Email:fthmrinsi@gmail.com ");
     console.log("Password: Admin@123");
 
     process.exit();

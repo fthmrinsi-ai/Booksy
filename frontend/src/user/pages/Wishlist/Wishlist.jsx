@@ -8,7 +8,6 @@ import {
   FiArrowRight,
 } from "react-icons/fi";
 import { useNavigate } from "react-router-dom";
-
 import HomeNavbar from "../../components/HomeNavbar/HomeNavbar";
 import Footer from "../../components/Footer/Footer";
 import ProfileSidebar from "../../components/Sidebar/Sidebar";
@@ -19,7 +18,6 @@ const Wishlist = () => {
 
   const [wishlist, setWishlist] = useState([]);
 
-  // Load saved wishlist
   useEffect(() => {
     try {
       const savedWishlist = JSON.parse(
@@ -33,14 +31,12 @@ const Wishlist = () => {
     }
   }, []);
 
-  // Save wishlist to localStorage
   const saveWishlist = (updatedWishlist) => {
     setWishlist(updatedWishlist);
 
     localStorage.setItem("wishlist", JSON.stringify(updatedWishlist));
   };
 
-  // Remove a single book
   const removeFromWishlist = (id) => {
     const updatedWishlist = wishlist.filter(
       (book) => String(book.id) !== String(id),
@@ -49,16 +45,14 @@ const Wishlist = () => {
     saveWishlist(updatedWishlist);
   };
 
-  // Open book details
   const handleBookClick = (book) => {
     navigate(`/books/${book.id}`);
   };
-
-  // Add one book to cart and remove it from wishlist
   const addToCart = (book) => {
+    if (isOutOfStock(book)) return;
+
     try {
       const savedCart = JSON.parse(localStorage.getItem("cart") || "[]");
-
       const cart = Array.isArray(savedCart) ? savedCart : [];
 
       const existingIndex = cart.findIndex(
@@ -68,7 +62,6 @@ const Wishlist = () => {
       let updatedCart;
 
       if (existingIndex >= 0) {
-        // Keep the existing cart quantity unchanged
         updatedCart = cart;
       } else {
         updatedCart = [
@@ -91,19 +84,20 @@ const Wishlist = () => {
       console.error("Unable to add book to cart:", error);
     }
   };
-
-  // Move all wishlist books to cart
   const moveAllToCart = () => {
     if (wishlist.length === 0) return;
 
     try {
       const savedCart = JSON.parse(localStorage.getItem("cart") || "[]");
-
       const cart = Array.isArray(savedCart) ? savedCart : [];
+
+      const availableBooks = wishlist.filter((book) => !isOutOfStock(book));
+
+      if (availableBooks.length === 0) return;
 
       const cartIds = new Set(cart.map((item) => String(item.id)));
 
-      const newCartItems = wishlist
+      const newCartItems = availableBooks
         .filter((book) => !cartIds.has(String(book.id)))
         .map((book) => ({
           ...book,
@@ -114,22 +108,27 @@ const Wishlist = () => {
 
       localStorage.setItem("cart", JSON.stringify(updatedCart));
 
-      saveWishlist([]);
+      const remainingWishlist = wishlist.filter((book) => isOutOfStock(book));
+
+      saveWishlist(remainingWishlist);
     } catch (error) {
       console.error("Unable to move wishlist to cart:", error);
     }
   };
-
-  // Empty the wishlist
   const emptyWishlist = () => {
     saveWishlist([]);
   };
+  const isOutOfStock = (book) => {
+    const stock = book.stockQuantity ?? book.stock;
 
+    return (
+      book.isAvailable === false || (stock !== undefined && Number(stock) <= 0)
+    );
+  };
   return (
     <div className="wishlist-page">
       <HomeNavbar />
 
-      {/* HERO BANNER */}
       <section className="wishlist-hero">
         <div className="wishlist-hero-image" />
 
@@ -155,14 +154,10 @@ const Wishlist = () => {
         </div>
       </section>
 
-      {/* MAIN LAYOUT */}
       <main className="wishlist-container">
-        {/* SIDEBAR */}
         <ProfileSidebar activeItem="wishlist" />
 
-        {/* WISHLIST CONTENT */}
         <section className="wishlist-content">
-          {/* PAGE HEADING */}
           <div className="wishlist-heading">
             <div>
               <span className="wishlist-section-label">
@@ -184,7 +179,6 @@ const Wishlist = () => {
             )}
           </div>
 
-          {/* WISHLIST ACTIONS */}
           {wishlist.length > 0 && (
             <div className="wishlist-toolbar">
               <span className="wishlist-toolbar-count">
@@ -214,7 +208,6 @@ const Wishlist = () => {
             </div>
           )}
 
-          {/* EMPTY WISHLIST */}
           {wishlist.length === 0 ? (
             <div className="empty-wishlist">
               <div className="empty-wishlist-icon">
@@ -238,78 +231,96 @@ const Wishlist = () => {
               </button>
             </div>
           ) : (
-            /* BOOK GRID */
             <div className="wishlist-grid">
-              {wishlist.map((book) => (
-                <article className="wishlist-card" key={book.id}>
-                  {/* BOOK COVER */}
-                  <div className="wishlist-book-image">
-                    <button
-                      type="button"
-                      className="wishlist-remove"
-                      aria-label={`Remove ${book.title} from wishlist`}
-                      title="Remove from wishlist"
-                      onClick={() => removeFromWishlist(book.id)}
-                    >
-                      <FiX size={16} />
-                    </button>
+              {wishlist.map((book) => {
+                const outOfStock = isOutOfStock(book);
 
-                    {book.image ? (
-                      <img
-                        src={book.image}
-                        alt={book.title || "Book cover"}
-                        onClick={() => handleBookClick(book)}
-                      />
-                    ) : (
+                return (
+                  <article
+                    className={`wishlist-card ${outOfStock ? "out-of-stock" : ""}`}
+                    key={book.id}
+                  >
+                    <div className="wishlist-book-image">
+                      {outOfStock && (
+                        <span className="wishlist-stock-badge">
+                          OUT OF STOCK
+                        </span>
+                      )}
+
                       <button
                         type="button"
-                        className="wishlist-no-image"
-                        onClick={() => handleBookClick(book)}
-                        aria-label={`View ${book.title || "book"}`}
+                        className="wishlist-remove"
+                        aria-label={`Remove ${book.title} from wishlist`}
+                        title="Remove from wishlist"
+                        onClick={() => removeFromWishlist(book.id)}
                       >
-                        <FiBookOpen size={42} />
-                        <span>Booksy</span>
+                        <FiX size={16} />
                       </button>
-                    )}
-                  </div>
 
-                  {/* BOOK INFORMATION */}
-                  <div className="wishlist-book-info">
-                    <button
-                      type="button"
-                      className="wishlist-book-title"
-                      onClick={() => handleBookClick(book)}
-                    >
-                      {book.title || "Untitled Book"}
-                    </button>
-
-                    <p className="wishlist-author">
-                      {book.author || "Booksy collection"}
-                    </p>
-
-                    <div className="wishlist-price">
-                      ₹
-                      {Number(book.price || 0).toLocaleString("en-IN", {
-                        minimumFractionDigits: 2,
-                        maximumFractionDigits: 2,
-                      })}
+                      {book.image ? (
+                        <img
+                          src={book.image}
+                          alt={book.title || "Book cover"}
+                          onClick={() => handleBookClick(book)}
+                        />
+                      ) : (
+                        <button
+                          type="button"
+                          className="wishlist-no-image"
+                          onClick={() => handleBookClick(book)}
+                          aria-label={`View ${book.title || "book"}`}
+                        >
+                          <FiBookOpen size={42} />
+                          <span>Booksy</span>
+                        </button>
+                      )}
                     </div>
 
-                    <button
-                      type="button"
-                      className="wishlist-cart-btn"
-                      onClick={() => addToCart(book)}
-                    >
-                      <FiShoppingCart size={15} />
-                      Add to Cart
-                    </button>
-                  </div>
-                </article>
-              ))}
+                    <div className="wishlist-book-info">
+                      <button
+                        type="button"
+                        className="wishlist-book-title"
+                        onClick={() => handleBookClick(book)}
+                      >
+                        {book.title || "Untitled Book"}
+                      </button>
+
+                      <p className="wishlist-author">
+                        {book.author || "Booksy collection"}
+                      </p>
+
+                      <div className="wishlist-price">
+                        ₹
+                        {Number(book.price || 0).toLocaleString("en-IN", {
+                          minimumFractionDigits: 2,
+                          maximumFractionDigits: 2,
+                        })}
+                      </div>
+
+                      <button
+                        type="button"
+                        className={`wishlist-cart-btn ${
+                          outOfStock ? "wishlist-cart-disabled" : ""
+                        }`}
+                        onClick={() => addToCart(book)}
+                        disabled={outOfStock}
+                      >
+                        {outOfStock ? (
+                          "Out of Stock"
+                        ) : (
+                          <>
+                            <FiShoppingCart size={15} />
+                            Add to Cart
+                          </>
+                        )}
+                      </button>
+                    </div>
+                  </article>
+                );
+              })}
             </div>
           )}
 
-          {/* FOOTER NOTE */}
           {wishlist.length > 0 && (
             <div className="wishlist-bottom-note">
               <FiHeart size={15} />

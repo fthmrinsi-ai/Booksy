@@ -54,6 +54,7 @@ const Home = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [quickViewBook, setQuickViewBook] = useState(null);
+  const [addedToCart, setAddedToCart] = useState(false);
   const [wishlist, setWishlist] = useState(() => {
     try {
       return JSON.parse(localStorage.getItem("wishlist")) || [];
@@ -62,7 +63,6 @@ const Home = () => {
     }
   });
 
-  // Load bestseller and offer products
   useEffect(() => {
     const loadHomeBooks = async () => {
       try {
@@ -104,7 +104,6 @@ const Home = () => {
     loadHomeBooks();
   }, []);
 
-  // Automatically change hero image every 5 seconds
   useEffect(() => {
     const timer = setInterval(() => {
       setActiveSlide((current) => (current + 1) % heroSlides.length);
@@ -135,31 +134,104 @@ const Home = () => {
 
   const getDiscountedPrice = (book) =>
     Number(book.price || 0) * (1 - Number(book.discount || 0) / 100);
-
   const toggleWishlist = (book) => {
     const id = getId(book);
 
     const updated = wishlist.some(
-      (item) => String(item._id || item.id) === String(id),
+      (item) => String(item.id || item._id) === String(id),
     )
-      ? wishlist.filter((item) => String(item._id || item.id) !== String(id))
-      : [...wishlist, { ...book, id }];
+      ? wishlist.filter((item) => String(item.id || item._id) !== String(id))
+      : [
+          ...wishlist,
+          {
+            ...book,
+            id,
+            image: getImage(book),
+            price: getDiscountedPrice(book),
+            stockQuantity: Number(book.stockQuantity ?? book.stock ?? 0),
+            isAvailable:
+              book.isActive !== false &&
+              book.isDeleted !== true &&
+              Number(book.stockQuantity ?? book.stock ?? 0) > 0,
+          },
+        ];
 
     setWishlist(updated);
     localStorage.setItem("wishlist", JSON.stringify(updated));
   };
-
   const isWishlisted = (book) =>
     wishlist.some(
       (item) => String(item._id || item.id) === String(getId(book)),
     );
+  const handleAddToCart = (book) => {
+    const id = getId(book);
+    const stock = Number(book.stockQuantity ?? book.stock ?? 0);
 
+    if (book.isActive === false || book.isDeleted === true || stock <= 0) {
+      return;
+    }
+
+    const cart = JSON.parse(localStorage.getItem("cart") || "[]");
+
+    const existingItem = cart.find(
+      (item) => String(item.id || item._id) === String(id),
+    );
+
+    const currentQuantity = existingItem?.quantity || 0;
+
+    if (currentQuantity >= 5 || currentQuantity >= stock) {
+      return;
+    }
+
+    let updatedCart;
+
+    if (existingItem) {
+      updatedCart = cart.map((item) =>
+        String(item.id || item._id) === String(id)
+          ? { ...item, quantity: currentQuantity + 1 }
+          : item,
+      );
+    } else {
+      updatedCart = [
+        ...cart,
+        {
+          ...book,
+          id,
+          image: getImage(book),
+          price: getDiscountedPrice(book),
+          stock,
+          isAvailable: true,
+          quantity: 1,
+        },
+      ];
+    }
+
+    localStorage.setItem("cart", JSON.stringify(updatedCart));
+
+    const updatedWishlist = wishlist.filter(
+      (item) => String(item.id || item._id) !== String(id),
+    );
+
+    setWishlist(updatedWishlist);
+    localStorage.setItem("wishlist", JSON.stringify(updatedWishlist));
+
+    setAddedToCart(true);
+  };
+
+  const slide = heroSlides[activeSlide];
   const renderBookCard = (book, index, isOffer = false) => {
     const id = getId(book);
     const discount = Number(book.discount || 0);
+    const stock = Number(book.stockQuantity ?? book.stock ?? 0);
+
+    const outOfStock =
+      book.isActive === false || book.isDeleted === true || stock <= 0;
 
     return (
-      <article className="home-book-card" key={id || index}>
+      <article
+        className={`home-book-card ${outOfStock ? "out-of-stock" : ""}`}
+        key={id || index}
+      >
         <div
           className="home-book-image"
           onClick={() => navigate(`/books/${id}`)}
@@ -169,6 +241,10 @@ const Home = () => {
             if (event.key === "Enter") navigate(`/books/${id}`);
           }}
         >
+          {outOfStock && (
+            <span className="home-out-of-stock-badge">OUT OF STOCK</span>
+          )}
+
           {isOffer && discount > 0 && (
             <span className="home-discount-badge">{discount}% OFF</span>
           )}
@@ -219,7 +295,10 @@ const Home = () => {
 
             <button
               className="home-quick-view"
-              onClick={() => setQuickViewBook(book)}
+              onClick={() => {
+                setQuickViewBook(book);
+                setAddedToCart(false);
+              }}
             >
               Quick View
             </button>
@@ -228,9 +307,6 @@ const Home = () => {
       </article>
     );
   };
-
-  const slide = heroSlides[activeSlide];
-
   return (
     <>
       <HomeNavbar />
@@ -291,8 +367,16 @@ const Home = () => {
           </div>
         </section>
 
-        {/* CATEGORIES */}
-        <CategoryStrip />
+        {/* ================= CATEGORIES ================= */}
+        <section className="categories-section" id="categories">
+          <div className="section-container">
+            <p className="eyebrow section-eyebrow">
+              CATEGORIES <span className="eyebrow-line" />
+            </p>
+            <h2 className="section-heading">Browse Our Categories</h2>
+            <CategoryStrip />
+          </div>
+        </section>
         {/* BESTSELLERS */}
         <section className="home-section">
           <div className="home-section-heading">
@@ -368,42 +452,104 @@ const Home = () => {
       </main>
 
       {/* QUICK VIEW MODAL */}
+
+      {/* QUICK VIEW MODAL */}
       {quickViewBook && (
         <div
-          className="home-quick-overlay"
+          className="quick-view-overlay"
           onClick={() => setQuickViewBook(null)}
         >
           <div
-            className="home-quick-modal"
+            className="quick-view-modal"
             onClick={(event) => event.stopPropagation()}
           >
             <button
-              className="home-quick-close"
+              className="close-quick-view"
               onClick={() => setQuickViewBook(null)}
-              aria-label="Close quick view"
             >
               ×
             </button>
 
-            <img src={getImage(quickViewBook)} alt={quickViewBook.title} />
+            <div className="quick-view-image">
+              <img src={getImage(quickViewBook)} alt={quickViewBook.title} />
+            </div>
 
-            <div>
-              <span className="home-eyebrow">BOOKSY RECOMMENDS</span>
+            <div className="quick-view-content">
+              {Number(
+                quickViewBook.stockQuantity ?? quickViewBook.stock ?? 0,
+              ) <= 0 ? (
+                <span className="home-out-of-stock-badge quick-stock-badge">
+                  OUT OF STOCK
+                </span>
+              ) : (
+                <span className="booksy-label">BOOKSY CURATED</span>
+              )}
               <h2>{quickViewBook.title}</h2>
-              <p>{quickViewBook.author}</p>
-              <p>{quickViewBook.description}</p>
 
-              <strong>₹{getDiscountedPrice(quickViewBook).toFixed(0)}</strong>
+              <p className="quick-author">{quickViewBook.author}</p>
+
+              <div className="quick-rating">
+                <span>★★★★★</span>
+                <small>
+                  {Number(
+                    quickViewBook.averageRating || quickViewBook.rating || 0,
+                  ).toFixed(1)}{" "}
+                  ({quickViewBook.totalReviews || quickViewBook.reviews || 0}{" "}
+                  Reviews)
+                </small>
+              </div>
+
+              <div className="quick-price">
+                ₹{getDiscountedPrice(quickViewBook).toFixed(0)}
+              </div>
+
+              <p className="quick-description">{quickViewBook.description}</p>
+
+              <div className="quick-view-actions">
+                <button
+                  className="quick-add-cart-button"
+                  onClick={() => handleAddToCart(quickViewBook)}
+                  disabled={
+                    quickViewBook.isActive === false ||
+                    quickViewBook.isDeleted === true ||
+                    Number(
+                      quickViewBook.stockQuantity ?? quickViewBook.stock ?? 0,
+                    ) <= 0
+                  }
+                >
+                  {Number(
+                    quickViewBook.stockQuantity ?? quickViewBook.stock ?? 0,
+                  ) <= 0
+                    ? "Out of Stock"
+                    : addedToCart
+                      ? "Product Added to Cart"
+                      : "Add to Cart"}
+                </button>
+
+                <button
+                  className={
+                    isWishlisted(quickViewBook)
+                      ? "quick-wishlist-button active"
+                      : "quick-wishlist-button"
+                  }
+                  onClick={() => toggleWishlist(quickViewBook)}
+                >
+                  <Heart
+                    size={21}
+                    fill={isWishlisted(quickViewBook) ? "currentColor" : "none"}
+                  />
+                </button>
+              </div>
 
               <button
-                className="home-quick-view home-modal-details"
+                className="view-details-button"
                 onClick={() => {
                   const id = getId(quickViewBook);
                   setQuickViewBook(null);
                   navigate(`/books/${id}`);
                 }}
               >
-                View Book Details
+                View Details
               </button>
             </div>
           </div>

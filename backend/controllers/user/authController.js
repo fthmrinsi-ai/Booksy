@@ -3,7 +3,8 @@ const User = require("../../models/User");
 const generateToken = require("../../utils/generateToken");
 const generateOTP = require("../../utils/generateOTP");
 const sendEmail = require("../../services/emailService");
-
+const { OAuth2Client } = require("google-auth-library");
+const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 const signup = async (req, res) => {
   try {
     const { name, email, password, referralId } = req.body;
@@ -162,9 +163,14 @@ const login = async (req, res) => {
         message: "Please verify your email before logging in",
       });
     }
+    if (!user.password) {
+      return res.status(400).json({
+        success: false,
+        message: "This account uses Google Login. Please continue with Google.",
+      });
+    }
 
     const isPasswordCorrect = await bcrypt.compare(password, user.password);
-
     if (!isPasswordCorrect) {
       return res.status(401).json({
         success: false,
@@ -197,7 +203,115 @@ const login = async (req, res) => {
     });
   }
 };
+const googleLogin = async (req, res) => {
+  try {
+    const { credential } = req.body;
 
+    if (!credential) {
+      return res.status(400).json({
+        success: false,
+        message: "Google credential is required",
+      });
+    }
+
+    // Verify Google ID token
+    const ticket = await googleClient.verifyIdToken({
+      idToken: credential,
+      audience: process.env.GOOGLE_CLIENT_ID,
+    });
+
+    const payload = ticket.getPayload();
+
+    const googleId = payload.sub;
+    const email = payload.email?.toLowerCase().trim();
+    const name = payload.name;
+    const profileImage = payload.picture || "";
+
+    if (!email || !payload.email_verified) {
+      return res.status(401).json({
+        success: false,
+        message: "Google email is not verified",
+      });
+    }
+
+    // Find account using Google ID first
+    let user = await User.findOne({ googleId });
+
+    // If not found, check whether this email already exists
+    if (!user) {
+      user = await User.findOne({ email });
+
+      if (user) {
+        // Don't link a different Google account automatically
+        if (user.googleId && user.googleId !== googleId) {
+          return res.status(409).json({
+            success: false,
+            message: "This email is linked to another Google account.",
+          });
+        }
+
+        // Link Google to the existing email account
+        user.googleId = googleId;
+        user.isEmailVerified = true;
+
+        if (!user.profileImage && profileImage) {
+          user.profileImage = profileImage;
+        }
+
+        user.verificationOTP = null;
+        user.verificationOTPExpires = null;
+      }
+    }
+
+    // Create a new Google user if no account exists
+    if (!user) {
+      user = await User.create({
+        name,
+        email,
+        googleId,
+        profileImage,
+        isEmailVerified: true,
+        isActive: true,
+        lastLogin: new Date(),
+      });
+    }
+
+    // Blocked account check
+    if (user.isBlocked) {
+      return res.status(403).json({
+        success: false,
+        message: "Your account has been blocked. Please contact support.",
+      });
+    }
+
+    user.isActive = true;
+    user.lastLogin = new Date();
+
+    await user.save();
+
+    // Generate normal Booksy JWT
+    const token = generateToken(user._id, "user", user.tokenVersion);
+
+    return res.status(200).json({
+      success: true,
+      message: "Google login successful",
+      token,
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        profileImage: user.profileImage,
+      },
+    });
+  } catch (error) {
+    console.error("Google login error:", error);
+
+    return res.status(401).json({
+      success: false,
+      message: "Google authentication failed. Please try again.",
+    });
+  }
+};
 const logout = async (req, res) => {
   try {
     const user = await User.findById(req.user.id);
@@ -221,4 +335,4 @@ const logout = async (req, res) => {
   }
 };
 
-module.exports = { signup, login, logout, verifyEmail };
+module.exports = { signup, login, logout, googleLogin, verifyEmail };

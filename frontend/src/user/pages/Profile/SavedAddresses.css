@@ -13,10 +13,14 @@
   --sa-text: #29372e;
   --sa-muted: #827e72;
 
+  width: 100%;
+  min-width: 0;
   min-height: 100vh;
+  overflow-x: clip;
   background: var(--sa-cream);
   color: var(--sa-text);
   font-family: inherit;
+  font-size: 14px;
 }
 
 .saved-addresses-page *,
@@ -45,15 +49,16 @@
 ========================================= */
 
 .sa-breadcrumb {
-  width: min(1500px, 100%);
+  width: 100%;
+  max-width: 100%;
   margin: 0 auto;
-  padding: 15px 30px;
+  padding: 15px 76px;
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 10px;
   color: var(--sa-muted);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .sa-breadcrumb button {
@@ -82,7 +87,9 @@
   position: relative;
   display: flex;
   align-items: center;
-  min-height: 260px;
+  min-height: 320px;
+  width: 100%;
+  min-width: 0;
   overflow: hidden;
   isolation: isolate;
   background: var(--sa-dark-green);
@@ -105,9 +112,13 @@
 }
 
 .sa-hero-content {
-  width: min(1800px, 100%);
-  margin: 0 auto;
-  padding: 35px 30px;
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 68px 76px 38px;
   color: var(--sa-white);
 }
 
@@ -115,7 +126,7 @@
   display: block;
   margin-bottom: 12px;
   color: #d8bd83;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 3px;
 }
@@ -124,9 +135,10 @@
   margin: 0;
   color: #fffaf0;
   font-family: Georgia, "Times New Roman", serif;
-  font-size: clamp(36px, 4vw, 48px);
+  font-size: clamp(36px, 4vw, 50px);
   font-weight: 400;
-  line-height: 1.13;
+  line-height: 1.12;
+  overflow-wrap: anywhere;
 }
 
 .sa-ornament {
@@ -146,16 +158,17 @@
 
 .sa-ornament b {
   font-family: Georgia, "Times New Roman", serif;
-  font-size: 23px;
+  font-size: 24px;
   font-weight: 400;
 }
 
 .sa-hero-content > p {
-  max-width: 420px;
+  max-width: 460px;
   margin: 0;
   color: #e0e5dc;
-  font-size: 13px;
-  line-height: 1.8;
+  font-size: 14px;
+  line-height: 1.75;
+  overflow-wrap: anywhere;
 }
 
 /* =========================================
@@ -164,12 +177,14 @@
 
 .sa-container {
   display: grid;
-  grid-template-columns: 245px minmax(0, 1fr);
+  grid-template-columns: 265px minmax(0, 1fr);
   align-items: start;
-  gap: 25px;
-  width: min(1870px, 100%);
+  gap: 24px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
   margin: 0 auto;
-  padding: 30px;
+  padding: 28px 76px 36px;
 }
 
 .sa-container > .profile-sidebar {
@@ -180,13 +195,16 @@
 
 .sa-content {
   min-width: 0;
-  padding: 25px;
+  padding: 26px;
   border: 1px solid var(--sa-border);
-  border-radius: 5px;
-  background: rgba(255, 253, 248, 0.75);
+  border-radius: 8px;
+  background: rgba(255, 253, 248, 0.78);
   box-shadow: 0 3px 14px rgba(28, 47, 34, 0.035);
 }
-/* Booksy delete confirmation modal */
+
+/* =========================================
+   BOOKSY DELETE CONFIRMATION MODAL
+========================================= */
 
 .booksy-delete-overlay {
   position: fixed;
@@ -351,19 +369,6 @@
   cursor: not-allowed;
 }
 
-@media (max-width: 480px) {
-  .booksy-delete-modal {
-    padding: 34px 20px 22px;
-  }
-
-  .booksy-delete-modal h2 {
-    font-size: 24px;
-  }
-
-  .booksy-delete-actions {
-    flex-direction: column-reverse;
-  }
-}
 /* =========================================
    PAGE HEADING
 ========================================= */
@@ -380,7 +385,7 @@
   display: block;
   margin-bottom: 7px;
   color: var(--sa-gold);
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 1.8px;
   line-height: 1.5;
@@ -398,7 +403,7 @@
 .sa-heading p {
   margin: 8px 0 0;
   color: var(--sa-muted);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.7;
 }
 
@@ -428,7 +433,7 @@
   padding: 13px 15px;
   border: 1px solid var(--sa-border);
   border-radius: 4px;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.6;
   overflow-wrap: anywhere;
 }
@@ -465,7 +470,7 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: stretch;
-  gap: 17px;
+  gap: 18px;
 }
 
 /* =========================================
@@ -476,9 +481,9 @@
   display: flex;
   min-width: 0;
   flex-direction: column;
-  padding: 21px;
+  padding: 22px;
   border: 1px solid #e4dac4;
-  border-radius: 5px;
+  border-radius: 8px;
   background: linear-gradient(145deg, #f8f0dc 0%, #f4ecd7 100%);
   transition:
     border-color 0.2s ease,
@@ -533,12 +538,12 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 5px 8px;
+  padding: 5px 9px;
   border: 1px solid #d4e3d0;
-  border-radius: 3px;
+  border-radius: 4px;
   background: #eaf3e6;
   color: #2e7043;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 600;
 }
 
@@ -554,7 +559,7 @@
   display: block;
   margin-bottom: 9px;
   color: var(--sa-green);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   overflow-wrap: anywhere;
 }
@@ -562,15 +567,15 @@
 .sa-address-details p {
   margin: 0 0 10px;
   color: #55594e;
-  font-size: 12px;
-  line-height: 1.8;
+  font-size: 13px;
+  line-height: 1.75;
   overflow-wrap: anywhere;
 }
 
 .sa-address-details .sa-address-phone {
   margin-top: 8px;
   color: var(--sa-muted);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 /* =========================================
@@ -590,11 +595,11 @@
   justify-content: center;
   gap: 7px;
   width: 100%;
-  min-height: 37px;
+  min-height: 38px;
   padding: 9px 12px;
   border: 1px solid transparent;
-  border-radius: 3px;
-  font-size: 11px;
+  border-radius: 5px;
+  font-size: 12px;
   font-weight: 600;
   cursor: pointer;
   transition:
@@ -649,7 +654,7 @@
   gap: 15px;
   padding: 25px 20px;
   border: 1.5px dashed #8c967f;
-  border-radius: 5px;
+  border-radius: 8px;
   background: rgba(255, 253, 248, 0.45);
   color: var(--sa-green);
   text-align: center;
@@ -686,9 +691,9 @@
 }
 
 .sa-add-description {
-  max-width: 230px;
+  max-width: 240px;
   color: var(--sa-muted);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.7;
 }
 
@@ -700,9 +705,9 @@
   margin-top: 5px;
   padding: 10px 18px;
   border: 1px solid var(--sa-green);
-  border-radius: 3px;
+  border-radius: 5px;
   color: var(--sa-green);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
 }
 
@@ -723,7 +728,7 @@
 
 .sa-loading p {
   margin: 0;
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .sa-spinner {
@@ -754,59 +759,74 @@
 }
 
 .sa-modal {
+  display: flex;
+  flex-direction: column;
   width: min(560px, 100%);
-  max-height: calc(100vh - 48px);
-  overflow-y: auto;
+  max-height: calc(100dvh - 48px);
+  overflow: hidden;
   border: 1px solid var(--sa-border);
-  border-radius: 6px;
+  border-top: 3px solid var(--sa-gold);
+  border-radius: 10px;
   background: var(--sa-white);
-  box-shadow: 0 18px 60px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 20px 60px rgba(6, 27, 20, 0.24);
 }
 
 .sa-modal-header {
-  position: sticky;
-  top: 0;
-  z-index: 2;
+  flex-shrink: 0;
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  padding: 23px 25px;
+  gap: 14px;
+  padding: 18px 22px;
   border-bottom: 1px solid var(--sa-border);
-  background: var(--sa-white);
+  background: #fcf9f2;
+}
+
+.sa-modal-header > div {
+  min-width: 0;
 }
 
 .sa-modal-header h2 {
   margin: 0;
   color: var(--sa-dark-green);
   font-family: Georgia, "Times New Roman", serif;
-  font-size: 25px;
+  font-size: 24px;
   font-weight: 500;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
 }
 
 .sa-modal-close {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 35px;
-  height: 35px;
+  width: 34px;
+  height: 34px;
   flex-shrink: 0;
   border: 1px solid var(--sa-border);
   border-radius: 50%;
-  background: transparent;
+  background: var(--sa-white);
   color: var(--sa-green);
   cursor: pointer;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
 }
 
-.sa-modal-close:hover {
+.sa-modal-close:hover:not(:disabled) {
+  border-color: var(--sa-gold);
   background: #f2ecdf;
 }
 
 .sa-form {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  padding: 24px 25px 26px;
+  gap: 14px;
+  padding: 20px 22px;
 }
 
 .sa-form > label,
@@ -814,10 +834,11 @@
   display: flex;
   min-width: 0;
   flex-direction: column;
-  gap: 7px;
+  gap: 6px;
   color: var(--sa-green);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
+  letter-spacing: 0.2px;
 }
 
 .sa-form input:not([type="checkbox"]),
@@ -825,29 +846,49 @@
 .sa-form select {
   width: 100%;
   min-width: 0;
-  padding: 11px 12px;
-  border: 1px solid #ddd5c4;
-  border-radius: 3px;
+  min-height: 40px;
+  padding: 10px 12px;
+  border: 1px solid #d9d0bd;
+  border-radius: 6px;
   background: #fffefa;
   color: var(--sa-text);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 400;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    background 0.2s ease;
+}
+
+.sa-form input:not([type="checkbox"]):hover,
+.sa-form textarea:hover,
+.sa-form select:hover {
+  border-color: #c6b694;
+}
+
+.sa-form input:not([type="checkbox"]):focus,
+.sa-form textarea:focus,
+.sa-form select:focus {
+  border-color: var(--sa-green);
+  box-shadow: 0 0 0 3px rgba(16, 59, 43, 0.08);
+  outline: none;
 }
 
 .sa-form input::placeholder,
 .sa-form textarea::placeholder {
-  color: #aaa393;
+  color: #a29a89;
 }
 
 .sa-form textarea {
+  min-height: 76px;
   resize: vertical;
-  line-height: 1.6;
+  line-height: 1.55;
 }
 
 .sa-form-row {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 13px;
+  gap: 12px;
 }
 
 .sa-form .sa-default-checkbox {
@@ -855,33 +896,44 @@
   flex-direction: row;
   align-items: center;
   gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid #ebe3d3;
+  border-radius: 6px;
+  background: #fcf9f2;
   color: var(--sa-text);
-  font-weight: 400;
-  line-height: 1.6;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.5;
   cursor: pointer;
 }
 
 .sa-default-checkbox input {
   width: 16px;
   height: 16px;
+  margin: 0;
   flex-shrink: 0;
   accent-color: var(--sa-green);
 }
 
 .sa-form-error {
   margin: 0;
+  padding: 10px 12px;
+  border: 1px solid #e8c8c4;
+  border-radius: 6px;
+  background: #fff2ef;
   color: #a23e36;
   font-size: 12px;
-  line-height: 1.6;
+  line-height: 1.55;
 }
 
 .sa-form-actions {
+  flex-shrink: 0;
   display: flex;
   justify-content: flex-end;
   gap: 10px;
-  margin-top: 5px;
-  padding-top: 18px;
+  padding: 14px 22px 18px;
   border-top: 1px solid var(--sa-border);
+  background: #fcf9f2;
 }
 
 .sa-form-actions button {
@@ -892,10 +944,14 @@
   min-height: 40px;
   padding: 10px 18px;
   border: 1px solid var(--sa-border);
-  border-radius: 3px;
-  font-size: 11px;
+  border-radius: 6px;
+  font-size: 12px;
   font-weight: 600;
   cursor: pointer;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
 }
 
 .sa-form-actions button:disabled,
@@ -905,18 +961,19 @@
 }
 
 .sa-cancel-btn {
-  background: transparent;
+  background: var(--sa-white);
   color: var(--sa-green);
 }
 
 .sa-cancel-btn:hover:not(:disabled) {
+  border-color: var(--sa-gold);
   background: #f5f0e5;
 }
 
 .sa-save-btn {
   border-color: var(--sa-green) !important;
   background: var(--sa-green);
-  color: white;
+  color: #fffdf8;
 }
 
 .sa-save-btn:hover:not(:disabled) {
@@ -928,10 +985,18 @@
 ========================================= */
 
 @media (max-width: 1100px) {
+  .sa-breadcrumb {
+    padding: 14px 28px;
+  }
+
+  .sa-hero-content {
+    padding: 64px 28px 34px;
+  }
+
   .sa-container {
     grid-template-columns: 215px minmax(0, 1fr);
     gap: 18px;
-    padding: 25px 20px;
+    padding: 25px 28px;
   }
 
   .sa-content {
@@ -956,6 +1021,14 @@
 ========================================= */
 
 @media (max-width: 850px) {
+  .sa-breadcrumb {
+    padding: 14px 18px;
+  }
+
+  .sa-hero-content {
+    padding: 48px 20px 32px;
+  }
+
   .sa-container {
     grid-template-columns: 190px minmax(0, 1fr);
     gap: 15px;
@@ -1003,7 +1076,7 @@
   }
 
   .sa-hero-content > p {
-    max-width: 310px;
+    max-width: 100%;
     font-size: 12px;
   }
 
@@ -1050,26 +1123,54 @@
   }
 
   .sa-modal-backdrop {
-    align-items: flex-start;
-    padding: 12px;
+    align-items: center;
+    padding: 74px 12px 16px;
   }
 
   .sa-modal {
-    max-height: calc(100vh - 24px);
+    max-height: calc(100dvh - 90px);
+    border-radius: 10px;
   }
 
   .sa-modal-header {
-    padding: 19px;
+    padding: 15px 16px;
+  }
+
+  .sa-modal-header h2 {
+    font-size: 21px;
   }
 
   .sa-form {
-    padding: 19px;
+    gap: 12px;
+    padding: 16px;
+  }
+
+  .sa-form textarea {
+    min-height: 66px;
+  }
+
+  .sa-form-actions {
+    padding: 12px 16px 14px;
   }
 }
 
 /* =========================================
    SMALL MOBILE
 ========================================= */
+
+@media (max-width: 480px) {
+  .booksy-delete-modal {
+    padding: 34px 20px 22px;
+  }
+
+  .booksy-delete-modal h2 {
+    font-size: 24px;
+  }
+
+  .booksy-delete-actions {
+    flex-direction: column-reverse;
+  }
+}
 
 @media (max-width: 380px) {
   .sa-hero-content h1 {
@@ -1088,12 +1189,33 @@
     padding: 15px;
   }
 
+  .sa-modal-backdrop {
+    padding: 70px 10px 12px;
+  }
+
+  .sa-modal {
+    max-height: calc(100dvh - 82px);
+  }
+
+  .sa-modal-header {
+    padding: 14px;
+  }
+
+  .sa-modal-header h2 {
+    font-size: 19px;
+  }
+
+  .sa-form {
+    padding: 14px;
+  }
+
   .sa-form-row {
     grid-template-columns: minmax(0, 1fr);
   }
 
   .sa-form-actions {
     flex-direction: column-reverse;
+    padding: 12px 14px 14px;
   }
 
   .sa-form-actions button {

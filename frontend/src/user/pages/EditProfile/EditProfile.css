@@ -1,6 +1,15 @@
 .edit-profile-page {
   min-height: 100vh;
+  width: 100%;
+  min-width: 0;
   background: #f6f3eb;
+  overflow-x: hidden;
+}
+
+.edit-profile-page *,
+.edit-profile-page *::before,
+.edit-profile-page *::after {
+  box-sizing: border-box;
 }
 
 /* =========================
@@ -10,6 +19,7 @@
 .edit-profile-container {
   width: 100%;
   max-width: 2400px;
+  min-width: 0;
   margin: 0 auto;
   padding: 95px 20px 55px;
 }
@@ -25,15 +35,17 @@
 
 .edit-profile-heading h1 {
   margin: 0;
-  font-size: 40px;
+  font-size: clamp(26px, 3vw, 40px);
   font-weight: 600;
   color: #123c2a;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
 }
 
 .edit-profile-heading p {
   margin-top: 8px;
   color: #777;
-  font-size: 18px;
+  font-size: clamp(14px, 1.5vw, 18px);
 }
 
 /* =========================
@@ -41,6 +53,8 @@
 ========================= */
 
 .edit-profile-card {
+  width: 100%;
+  min-width: 0;
   background: #ffffff;
   border-radius: 10px;
   overflow: hidden;
@@ -55,12 +69,14 @@
   width: 100%;
   height: 190px;
   overflow: hidden;
+  background: #e8e2d5;
 }
 
 .profile-cover img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  display: block;
 }
 
 /* =========================
@@ -74,66 +90,66 @@
   padding: 0 30px;
   margin-top: -38px;
   position: relative;
+  min-width: 0;
 }
+
 .profile-avatar {
   width: 80px;
   height: 80px;
   min-width: 80px;
   min-height: 80px;
-
   border-radius: 50%;
   background: #205b2c;
-
   display: flex;
   align-items: center;
   justify-content: center;
-
   position: relative;
   z-index: 10;
-
   overflow: hidden;
-
   border: 4px solid #ffffff;
-  box-sizing: border-box;
+  flex-shrink: 0;
 }
 
 .profile-avatar span {
   display: flex;
   align-items: center;
   justify-content: center;
-
   width: 100%;
   height: 100%;
-
   color: #ffffff;
   font-size: 30px;
   font-weight: 700;
   line-height: 1;
-
   position: relative;
   z-index: 11;
 }
+
 .profile-avatar img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  display: block;
 }
 
 .profile-header-info {
   padding-top: 38px;
+  min-width: 0;
 }
 
 .profile-header-info h2 {
   margin: 0;
   color: #222;
-  font-size: 24px;
+  font-size: clamp(19px, 2vw, 24px);
   font-weight: 600;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
 }
 
 .profile-header-info p {
   margin: 4px 0 0;
   color: #888;
   font-size: 14px;
+  overflow-wrap: anywhere;
 }
 
 /* =========================
@@ -152,24 +168,27 @@
 
 .personal-details {
   padding: 25px 30px 30px;
+  min-width: 0;
 }
 
 .section-title {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
   margin-bottom: 22px;
 }
 
 .section-title h3 {
   margin: 0;
-  font-size: 22px;
+  font-size: clamp(18px, 1.8vw, 22px);
   font-weight: 600;
   color: #333;
 }
 
 .section-title span {
-  font-size: 10px;
+  font-size: 11px;
   color: #999;
 }
 
@@ -179,7 +198,7 @@
 
 .form-row {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 15px;
   margin-bottom: 15px;
 }
@@ -187,6 +206,7 @@
 .form-group {
   display: flex;
   flex-direction: column;
+  min-width: 0;
 }
 
 .full-width {
@@ -199,6 +219,7 @@
   font-weight: 550;
   color: #555;
   letter-spacing: 0.2px;
+  overflow-wrap: anywhere;
 }
 
 .form-group label span {
@@ -208,21 +229,31 @@
 .form-group input,
 .form-group select {
   width: 100%;
+  min-width: 0;
   height: 38px;
   padding: 0 12px;
-
   border: 1px solid #dddddd;
   border-radius: 6px;
-
   background: #ffffff;
   color: #444;
-
-  font-size: 16px;
+  font-size: 15px;
   outline: none;
-
-  box-sizing: border-box;
   transition: border-color 0.2s;
 }
+
+.form-group input:focus,
+.form-group select:focus {
+  border-color: #1d6848;
+}
+
+.form-group input::placeholder {
+  color: #999;
+}
+
+/* =========================
+   OTP MODAL
+========================= */
+
 .email-otp-overlay {
   position: fixed;
   inset: 0;
@@ -231,12 +262,14 @@
   justify-content: center;
   background: rgba(0, 0, 0, 0.45);
   z-index: 9999;
+  padding: 16px;
+  overflow-y: auto;
 }
 
 .email-otp-modal {
-  width: 380px;
-  max-width: 90%;
-  padding: 30px;
+  width: 100%;
+  max-width: 380px;
+  padding: 28px 24px;
   background: #fff;
   border-radius: 12px;
   text-align: center;
@@ -246,7 +279,7 @@
 .email-otp-modal h2 {
   margin: 0 0 10px;
   color: #222;
-  font-size: 22px;
+  font-size: 21px;
 }
 
 .email-otp-modal p {
@@ -260,20 +293,19 @@
   margin-bottom: 20px;
   color: #205b2c;
   font-size: 14px;
-  word-break: break-word;
+  overflow-wrap: anywhere;
 }
 
 .email-otp-modal input {
   width: 100%;
   height: 45px;
-  padding: 0 15px;
+  padding: 0 12px;
   border: 1px solid #ccc;
   border-radius: 6px;
   text-align: center;
-  letter-spacing: 6px;
-  font-size: 20px;
+  letter-spacing: 5px;
+  font-size: 18px;
   outline: none;
-  box-sizing: border-box;
 }
 
 .email-otp-modal input:focus {
@@ -287,15 +319,18 @@
 .email-otp-buttons {
   display: flex;
   justify-content: center;
+  flex-wrap: wrap;
   gap: 10px;
   margin-top: 20px;
 }
 
 .email-otp-buttons button {
-  min-width: 100px;
-  padding: 10px 18px;
+  flex: 1 1 110px;
+  min-height: 38px;
+  padding: 10px 16px;
   border: none;
   border-radius: 6px;
+  font-size: 13px;
   cursor: pointer;
 }
 
@@ -312,14 +347,6 @@
 .email-otp-buttons button:last-child:hover {
   background: #17451f;
 }
-.form-group input:focus,
-.form-group select:focus {
-  border-color: #1d6848;
-}
-
-.form-group input::placeholder {
-  color: #999;
-}
 
 /* =========================
    ERROR
@@ -329,6 +356,7 @@
   color: #d32f2f;
   font-size: 13px;
   margin-bottom: 15px;
+  overflow-wrap: anywhere;
 }
 
 /* =========================
@@ -339,28 +367,25 @@
   display: flex;
   justify-content: flex-end;
   margin-top: 25px;
-  padding-top: 10px;
+  padding-top: 14px;
   border-top: 1px solid #eeeeee;
 }
 
 .save-section button {
-  min-width: 115px;
+  min-width: 120px;
   height: 38px;
-
+  padding: 0 18px;
   border: none;
   border-radius: 6px;
-
   background: #164b34;
   color: #ffffff;
-
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 500;
-
   cursor: pointer;
-  transition: 0.2s;
+  transition: background 0.2s;
 }
 
-.save-section button:hover {
+.save-section button:hover:not(:disabled) {
   background: #0f3927;
 }
 
@@ -375,11 +400,9 @@
 
 .edit-profile-loading {
   min-height: 500px;
-
   display: flex;
   align-items: center;
   justify-content: center;
-
   color: #164b34;
   font-size: 15px;
 }
@@ -390,7 +413,7 @@
 
 @media (max-width: 700px) {
   .edit-profile-container {
-    padding: 30px 15px;
+    padding: 76px 15px 32px;
   }
 
   .profile-cover {
@@ -398,21 +421,63 @@
   }
 
   .profile-header {
-    padding: 0 20px;
+    padding: 0 18px;
+    gap: 14px;
+  }
+
+  .profile-avatar {
+    width: 72px;
+    height: 72px;
+    min-width: 72px;
+    min-height: 72px;
+  }
+
+  .profile-avatar span {
+    font-size: 26px;
   }
 
   .personal-details {
-    padding: 22px 20px 25px;
+    padding: 20px 18px 24px;
   }
 
   .form-row {
-    grid-template-columns: 1fr;
-    gap: 15px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
   }
 
   .section-title {
     align-items: flex-start;
-    gap: 10px;
+    gap: 6px;
     flex-direction: column;
+  }
+
+  .save-section button {
+    width: 100%;
+  }
+}
+
+@media (max-width: 420px) {
+  .edit-profile-container {
+    padding: 72px 12px 28px;
+  }
+
+  .profile-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    margin-top: -36px;
+  }
+
+  .profile-header-info {
+    padding-top: 0;
+  }
+
+  .email-otp-modal {
+    padding: 22px 16px;
+  }
+
+  .email-otp-modal input {
+    letter-spacing: 3px;
+    font-size: 16px;
   }
 }

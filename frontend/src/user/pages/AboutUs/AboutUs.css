@@ -8,9 +8,19 @@
 }
 
 .about-page {
+  width: 100%;
+  min-width: 0;
+  padding-top: 58px;
   background: var(--about-cream);
   color: var(--about-text);
-  overflow: hidden;
+  overflow-x: hidden;
+  box-sizing: border-box;
+}
+
+.about-page *,
+.about-page *::before,
+.about-page *::after {
+  box-sizing: border-box;
 }
 
 .about-page button {
@@ -18,14 +28,16 @@
   cursor: pointer;
 }
 
-/* HERO */
+/* =====================================================
+   HERO
+===================================================== */
 
 .about-hero {
-  min-height: 310px !important;
+  min-height: 310px;
   position: relative;
   display: flex;
-  padding: 70px;
   align-items: center;
+  padding: 55px 70px;
   background-size: cover;
   background-position: center;
   background-color: var(--about-green-dark);
@@ -38,7 +50,7 @@
     90deg,
     rgba(5, 28, 20, 0.12) 0%,
     rgba(5, 28, 20, 0.15) 38%,
-    rgba(5, 28, 20, 0.35) 100%
+    rgba(5, 28, 20, 0.45) 100%
   );
 }
 
@@ -46,8 +58,9 @@
   position: relative;
   z-index: 1;
   width: 48%;
+  min-width: 0;
   margin-left: 52%;
-  padding: 55px 6% 55px 0;
+  padding: 35px 4% 35px 0;
   color: var(--about-cream);
 }
 
@@ -63,14 +76,15 @@
 .about-hero h1 {
   font-family: Georgia, "Times New Roman", serif;
   font-weight: 400;
-  font-size: clamp(36px, 4.2vw, 58px);
-  line-height: 1.04;
+  font-size: clamp(32px, 4.2vw, 58px);
+  line-height: 1.06;
   margin: 0;
+  overflow-wrap: anywhere;
 }
 
 .about-hero-content > p {
   max-width: 470px;
-  margin: 20px 0 0;
+  margin: 18px 0 0;
   font-size: 15px;
   line-height: 1.65;
 }
@@ -81,6 +95,7 @@
   justify-content: center;
   gap: 9px;
   width: 170px;
+  max-width: 100%;
   margin: 17px 0;
   color: var(--about-gold);
 }
@@ -97,28 +112,40 @@
   line-height: 1;
 }
 
-/* SHARED SECTIONS */
+/* =====================================================
+   SHARED SECTIONS
+===================================================== */
+
 .section-container {
   width: min(1900px, 92%);
+  min-width: 0;
   margin-inline: auto;
 }
 
-/* STORY */
+/* =====================================================
+   STORY
+===================================================== */
+
 .about-story {
   display: grid;
-  grid-template-columns: 0.95fr 1.05fr;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
   gap: 60px;
   align-items: center;
-  padding-block: 40px 30px;
+  padding-block: 44px 36px;
+}
+
+.about-story-copy {
+  min-width: 0;
 }
 
 .about-story-copy h2,
 .about-centered-heading h2 {
   font-family: Georgia, "Times New Roman", serif;
   font-weight: 400;
-  font-size: clamp(32px, 3.2vw, 44px);
-  line-height: 1.12;
-  margin: 0 0 20px;
+  font-size: clamp(28px, 3.2vw, 44px);
+  line-height: 1.15;
+  margin: 0 0 18px;
+  overflow-wrap: anywhere;
 }
 
 .about-story-copy > p {
@@ -129,9 +156,11 @@
 }
 
 .about-story-image {
+  width: 100%;
+  min-width: 0;
   height: 340px;
   overflow: hidden;
-  border-radius: 110px 5px 5px 5px;
+  border-radius: 110px 8px 8px 8px;
 }
 
 .about-story-image img {
@@ -146,28 +175,35 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 12px;
+  gap: 10px;
+  min-height: 42px;
   border: none;
   border-radius: 30px;
-  padding: 12px 24px;
+  padding: 11px 24px;
   font-size: 13px;
   font-weight: 500;
-  transition: background 0.2s ease;
+  text-decoration: none;
+  transition:
+    background 0.2s ease,
+    transform 0.15s ease;
 }
 
 .about-primary-button {
   background: var(--about-green);
-  color: white;
+  color: #ffffff;
 }
 
 .about-primary-button:hover {
   background: #20533e;
 }
 
-/* STATISTICS */
+/* =====================================================
+   STATISTICS
+===================================================== */
+
 .about-stats {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   background: #e1e0cf;
   border-radius: 12px;
   padding: 28px 15px;
@@ -175,8 +211,9 @@
 }
 
 .about-stat {
+  min-width: 0;
   text-align: center;
-  padding: 5px 15px;
+  padding: 6px 15px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -191,8 +228,9 @@
 .about-stat svg {
   width: 28px;
   height: 28px;
+  flex-shrink: 0;
   color: var(--about-green);
-  margin-bottom: 5px;
+  margin-bottom: 4px;
 }
 
 .about-stat h3 {
@@ -204,11 +242,16 @@
 
 .about-stat p {
   font-size: 14px;
+  line-height: 1.4;
   margin: 0;
   color: #3f473f;
+  overflow-wrap: anywhere;
 }
 
-/* VALUES */
+/* =====================================================
+   VALUES
+===================================================== */
+
 .about-values {
   padding-block: 8px 48px;
 }
@@ -224,7 +267,6 @@
 
 .about-centered-heading h2 {
   margin: 0;
-  font-size: clamp(32px, 3.2vw, 42px);
 }
 
 .about-values-grid {
@@ -234,8 +276,9 @@
 }
 
 .about-value-card {
+  min-width: 0;
   text-align: center;
-  padding: 0 35px;
+  padding: 0 32px;
 }
 
 .about-value-card + .about-value-card {
@@ -258,6 +301,7 @@
   font-size: 22px;
   font-weight: 400;
   margin: 0 0 9px;
+  overflow-wrap: anywhere;
 }
 
 .about-value-card p {
@@ -268,14 +312,17 @@
   max-width: 330px;
 }
 
-/* CLOSING BANNER */
+/* =====================================================
+   CLOSING BANNER
+===================================================== */
 
 .about-closing {
   position: relative;
-  min-height: 320px;
+  min-height: 300px;
   display: flex;
   align-items: center;
   justify-content: center;
+  padding: 36px 20px;
   background-size: cover;
   background-position: center;
   background-color: var(--about-green-dark);
@@ -286,31 +333,33 @@
 .about-closing-overlay {
   position: absolute;
   inset: 0;
-  background: rgba(4, 22, 16, 0.42);
+  background: rgba(4, 22, 16, 0.48);
 }
 
 .about-closing-content {
   position: relative;
   z-index: 1;
-  width: min(600px, 88%);
-  padding: 30px 0;
+  width: min(600px, 100%);
+  padding: 16px 0;
 }
 
 .about-closing-content h2 {
   font-family: Georgia, "Times New Roman", serif;
-  font-size: clamp(26px, 3vw, 36px);
+  font-size: clamp(24px, 3vw, 36px);
   font-weight: 400;
+  line-height: 1.2;
   margin: 0;
+  overflow-wrap: anywhere;
 }
 
 .about-closing-content .about-ornament {
-  margin: 12px auto;
+  margin: 14px auto;
 }
 
 .about-closing-content p {
   font-size: 14px;
-  line-height: 1.6;
-  margin: 0 0 17px;
+  line-height: 1.65;
+  margin: 0 0 20px;
 }
 
 .about-light-button {
@@ -319,43 +368,113 @@
 }
 
 .about-light-button:hover {
-  background: white;
+  background: #ffffff;
 }
 
-/* RESPONSIVE */
+/* =====================================================
+   TABLET
+===================================================== */
 
-@media (max-width: 768px) {
+@media (max-width: 1024px) {
   .about-hero {
-    min-height: 360px;
-    background-position: 35% center;
-  }
-
-  .about-hero-overlay {
-    background: rgba(5, 28, 20, 0.55);
+    padding: 45px 36px;
   }
 
   .about-hero-content {
-    width: 84%;
-    margin-left: 8%;
-    padding: 40px 0;
-  }
-
-  .about-hero h1 {
-    font-size: clamp(35px, 8vw, 48px);
+    width: 56%;
+    margin-left: 44%;
+    padding: 25px 0;
   }
 
   .about-story {
-    grid-template-columns: 1fr;
-    gap: 22px;
-    padding-block: 30px;
+    gap: 36px;
   }
+
   .about-story-image {
-    height: 280px;
+    height: 300px;
+    border-radius: 85px 8px 8px 8px;
   }
+
+  .about-value-card {
+    padding: 0 20px;
+  }
+}
+
+/* =====================================================
+   MOBILE
+===================================================== */
+
+@media (max-width: 768px) {
+  .about-hero {
+    min-height: 320px;
+    padding: 28px 20px;
+    background-size: cover;
+    background-position: 15% center;
+  }
+
+  .about-hero-overlay {
+    background: linear-gradient(
+      180deg,
+      rgba(5, 28, 20, 0.72) 0%,
+      rgba(5, 28, 20, 0.45) 60%,
+      rgba(5, 28, 20, 0.25) 100%
+    );
+  }
+
+  .about-hero-content {
+    width: 100%;
+    max-width: 520px;
+    margin-left: 0;
+    padding: 8px 0;
+  }
+
+  .about-eyebrow {
+    font-size: 11px;
+    letter-spacing: 2.4px;
+    margin-bottom: 8px;
+  }
+
+  .about-hero h1 {
+    font-size: clamp(30px, 8vw, 40px);
+  }
+
+  .about-hero-content > p {
+    font-size: 13.5px;
+    line-height: 1.55;
+    margin-top: 12px;
+  }
+
+  .about-ornament {
+    width: 145px;
+    margin: 12px 0;
+  }
+
+  .about-story {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    padding-block: 30px 26px;
+  }
+
+  .about-story-copy > p {
+    font-size: 14px;
+    line-height: 1.7;
+    margin-bottom: 20px;
+  }
+
+  .about-story-image {
+    height: 250px;
+    border-radius: 64px 8px 8px 8px;
+  }
+
   .about-stats {
-    grid-template-columns: repeat(2, 1fr);
-    row-gap: 20px;
-    padding-block: 22px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 18px;
+    padding: 20px 10px;
+    margin-bottom: 32px;
+  }
+
+  .about-stat {
+    padding: 4px 10px;
   }
 
   .about-stat:nth-child(3) {
@@ -364,16 +483,24 @@
 
   .about-stat:nth-child(n + 3) {
     border-top: 1px solid rgba(49, 68, 50, 0.18);
-    padding-top: 18px;
+    padding-top: 16px;
+  }
+
+  .about-values {
+    padding-block: 4px 36px;
+  }
+
+  .about-centered-heading {
+    margin-bottom: 24px;
   }
 
   .about-values-grid {
-    grid-template-columns: 1fr;
-    gap: 24px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
   }
 
   .about-value-card {
-    padding: 0 10px 22px;
+    padding: 0 12px 22px;
   }
 
   .about-value-card + .about-value-card {
@@ -382,21 +509,68 @@
     padding-top: 22px;
   }
 
+  .about-value-card:last-child {
+    padding-bottom: 0;
+  }
+
+  .about-value-icon {
+    width: 58px;
+    height: 58px;
+  }
+
   .about-closing {
-    min-height: 240px;
+    min-height: 250px;
+    padding: 32px 18px;
   }
 }
 
+/* =====================================================
+   SMALL MOBILE
+===================================================== */
+
 @media (max-width: 420px) {
+  .about-hero {
+    min-height: 270px;
+    padding: 24px 16px;
+  }
+
+  .about-hero h1 {
+    font-size: 28px;
+  }
+
+  .about-story-copy h2,
+  .about-centered-heading h2 {
+    font-size: 26px;
+  }
+
+  .about-story-image {
+    height: 215px;
+    border-radius: 52px 8px 8px 8px;
+  }
+
+  .about-primary-button,
+  .about-light-button {
+    width: 100%;
+  }
+
+  .about-stat svg {
+    width: 24px;
+    height: 24px;
+  }
+
   .about-stat h3 {
-    font-size: 25px;
+    font-size: 21px;
   }
 
   .about-stat p {
     font-size: 12px;
   }
 
-  .about-story-copy h2 {
-    font-size: 29px;
+  .about-value-card h3 {
+    font-size: 20px;
+  }
+
+  .about-value-card p {
+    font-size: 13.5px;
   }
 }

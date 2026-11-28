@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import AuthLayout from "../../components/AuthLayout/AuthLayout";
-import { loginUser } from "../../services/authService";
+import { loginUser, googleLoginUser } from "../../services/authService";
 import "./auth.css";
+import { GoogleLogin } from "@react-oauth/google";
 
 const Login = () => {
   const navigate = useNavigate();
@@ -45,7 +46,29 @@ const Login = () => {
       setError(error.response?.data?.message || "Invalid email or password");
     }
   };
+  const handleGoogleSuccess = async (credentialResponse) => {
+    try {
+      setError("");
 
+      const response = await googleLoginUser(credentialResponse.credential);
+
+      if (response.success) {
+        localStorage.setItem("token", response.token);
+        localStorage.setItem("user", JSON.stringify(response.user));
+
+        window.dispatchEvent(new Event("authChange"));
+
+        navigate("/home", { replace: true });
+      }
+    } catch (error) {
+      console.error("Google login error:", error);
+
+      setError(
+        error.response?.data?.message ||
+          "Google login failed. Please try again.",
+      );
+    }
+  };
   return (
     <AuthLayout
       imageTitle="Welcome back to"
@@ -124,13 +147,19 @@ const Login = () => {
       <div className="login-divider">
         <span>OR</span>
       </div>
-
-      {/* GOOGLE */}
-      <button className="google-btn login-google">
-        <span className="google-icon">G</span>
-        Continue with Google
-      </button>
-
+      <div className="google-login-wrapper">
+        <GoogleLogin
+          onSuccess={handleGoogleSuccess}
+          onError={() => {
+            setError("Google login was unsuccessful. Please try again.");
+          }}
+          theme="outline"
+          size="large"
+          text="continue_with"
+          shape="rectangular"
+          width="100%"
+        />
+      </div>
       <p className="bottom-auth-text">
         Don't have an account? <Link to="/signup">Sign up</Link>
       </p>

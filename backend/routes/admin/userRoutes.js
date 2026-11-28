@@ -4,16 +4,16 @@ const {
   getUsers,
   deleteUser,
   toggleUserBlock,
+  getUserDetails,
 } = require("../../controllers/admin/userController");
 
 const protectAdmin = require("../../middleware/adminAuthMiddleware");
 
 const router = express.Router();
 
-// Get all users
 router.get("/", protectAdmin, getUsers);
+router.get("/:id", protectAdmin, getUserDetails);
 
-// Delete user
 router.delete("/:id", protectAdmin, deleteUser);
 
 router.put("/:id/block", protectAdmin, toggleUserBlock);

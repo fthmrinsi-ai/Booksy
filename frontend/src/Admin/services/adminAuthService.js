@@ -1,10 +1,7 @@
 import api from "./api";
 
 export const adminLogin = async (loginData) => {
-  const response = await api.post(
-    "/admin/auth/login",
-    loginData
-  );
+  const response = await api.post("/admin/auth/login", loginData);
 
   return response.data;
 };
@@ -19,7 +16,7 @@ export const adminLogout = async () => {
       headers: {
         Authorization: `Bearer ${token}`,
       },
-    }
+    },
   );
 
   return response.data;
@@ -47,6 +44,29 @@ export const resetAdminPassword = async (email, otp, password) => {
     email,
     otp,
     password,
+  });
+
+  return response.data;
+};
+export const getAdminDetails = async () => {
+  const token = localStorage.getItem("adminToken");
+
+  const response = await api.get("/admin/auth/details", {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  return response.data;
+};
+
+export const changeAdminPassword = async (passwordData) => {
+  const token = localStorage.getItem("adminToken");
+
+  const response = await api.put("/admin/auth/change-password", passwordData, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
   });
 
   return response.data;

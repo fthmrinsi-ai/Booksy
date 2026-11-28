@@ -12,7 +12,17 @@ export const getUsers = async () => {
 
   return response.data;
 };
+export const getUserDetails = async (id) => {
+  const token = localStorage.getItem("adminToken");
 
+  const response = await api.get(`/admin/users/${id}`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  return response.data;
+};
 // DELETE USER
 export const deleteUser = async (id) => {
   const token = localStorage.getItem("adminToken");

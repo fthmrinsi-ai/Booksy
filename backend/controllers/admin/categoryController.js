@@ -126,15 +126,10 @@ const getCategoryById = async (req, res) => {
     });
   }
 };
-
 // CREATE CATEGORY
 const createCategory = async (req, res) => {
   try {
     const { name, description, isActive } = req.body;
-
-    // Separate images
-    const coverImage = saveCategoryImage(req.files?.categoryImage?.[0]);
-    const heroImage = saveCategoryImage(req.files?.heroImage?.[0]);
 
     if (!name || !name.trim()) {
       return res.status(400).json({
@@ -143,20 +138,30 @@ const createCategory = async (req, res) => {
       });
     }
 
+    const categoryName = name.trim();
+
+    // Check duplicate category names (case-insensitive)
     const existingCategory = await Category.findOne({
-      name: name.trim(),
+      name: {
+        $regex: `^${categoryName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`,
+        $options: "i",
+      },
       isDeleted: false,
     });
 
     if (existingCategory) {
       return res.status(409).json({
         success: false,
-        message: "Category already exists",
+        message: "Category already exists. Please use a different name.",
       });
     }
 
+    // Save category images
+    const coverImage = saveCategoryImage(req.files?.categoryImage?.[0]);
+    const heroImage = saveCategoryImage(req.files?.heroImage?.[0]);
+
     const category = await Category.create({
-      name: name.trim(),
+      name: categoryName,
       description: description?.trim() || "",
       coverImage: coverImage || "",
       heroImage: heroImage || "",
@@ -164,7 +169,7 @@ const createCategory = async (req, res) => {
       isDeleted: false,
     });
 
-    res.status(201).json({
+    return res.status(201).json({
       success: true,
       message: "Category created successfully",
       category,
@@ -172,13 +177,12 @@ const createCategory = async (req, res) => {
   } catch (error) {
     console.error("Create Category Error:", error);
 
-    res.status(500).json({
+    return res.status(500).json({
       success: false,
       message: "Failed to create category",
     });
   }
 };
-
 // UPDATE CATEGORY
 const updateCategory = async (req, res) => {
   try {

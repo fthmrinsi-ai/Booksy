@@ -33,13 +33,17 @@ const AddProduct = () => {
     edition: "",
   });
   const [categories, setCategories] = useState([]);
+
   useEffect(() => {
     const fetchCategories = async () => {
       try {
-        const response = await getCategories();
+        const response = await getCategories({
+          page: 1,
+          limit: 1000,
+        });
 
         if (response.success) {
-          setCategories(response.categories);
+          setCategories(response.categories || []);
         }
       } catch (error) {
         console.error("Failed to load categories:", error);
@@ -48,9 +52,6 @@ const AddProduct = () => {
 
     fetchCategories();
   }, []);
-  // =========================
-  // IMAGES
-  // =========================
 
   const [cropImage, setCropImage] = useState(null);
 

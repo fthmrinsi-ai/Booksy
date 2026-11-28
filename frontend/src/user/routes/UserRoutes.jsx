@@ -18,7 +18,7 @@ import Wishlist from "../pages/Wishlist/Wishlist";
 import Checkout from "../pages/Checkout/Checkout";
 import OrderSuccess from "../pages/OrderSuccess/OrderSuccess";
 import Orders from "../pages/Orders/Orders";
-import TrackOrder from "../pages/TrackOrder/TrackOrder";
+import ReferAndEarn from "../pages/ReferAndEarn/ReferAndEarn";
 import ProtectedRoute from "../components/ProtectedRoute/ProtectedRoute";
 import AboutUs from "../pages/AboutUs/AboutUs";
 import Offers from "../pages/Books/Offers";
@@ -56,7 +56,7 @@ const UserRoutes = () => {
         <Route path="/orders" element={<Orders />} />
         <Route path="/orders/:id" element={<OrderDetails />} />
         <Route path="/profile/security" element={<PasswordSecurity />} />
-        <Route path="/orders/:id/track" element={<TrackOrder />} />
+        <Route path="/profile/refer" element={<ReferAndEarn />} />
         <Route path="/profile/addresses" element={<SavedAddresses />} />
       </Route>
     </Routes>

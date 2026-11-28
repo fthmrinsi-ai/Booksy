@@ -7,17 +7,14 @@ const orderItemSchema = new mongoose.Schema(
       ref: "Product",
       required: true,
     },
-
     title: {
       type: String,
       required: true,
     },
-
     image: {
       type: String,
       default: "",
     },
-
     price: {
       type: Number,
       required: true,
@@ -33,7 +30,6 @@ const orderItemSchema = new mongoose.Schema(
       required: true,
       min: 1,
     },
-
     itemTotal: {
       type: Number,
       required: true,
@@ -62,40 +58,13 @@ const orderSchema = new mongoose.Schema(
     },
 
     shippingAddress: {
-      name: {
-        type: String,
-        required: true,
-      },
-
-      address: {
-        type: String,
-        required: true,
-      },
-
-      city: {
-        type: String,
-        required: true,
-      },
-
-      state: {
-        type: String,
-        required: true,
-      },
-
-      zip: {
-        type: String,
-        required: true,
-      },
-
-      country: {
-        type: String,
-        default: "India",
-      },
-
-      contact: {
-        type: String,
-        default: "",
-      },
+      name: { type: String, required: true },
+      address: { type: String, required: true },
+      city: { type: String, required: true },
+      state: { type: String, required: true },
+      zip: { type: String, required: true },
+      country: { type: String, default: "India" },
+      contact: { type: String, default: "" },
     },
 
     subtotal: {
@@ -144,6 +113,9 @@ const orderSchema = new mongoose.Schema(
       type: String,
       enum: [
         "Pending",
+        "Confirmed",
+        "Processing",
+        "Packed",
         "Shipped",
         "Out for Delivery",
         "Delivered",
@@ -152,7 +124,33 @@ const orderSchema = new mongoose.Schema(
       default: "Pending",
     },
 
+    cancelReason: {
+      type: String,
+      default: "",
+    },
+
     cancelledAt: {
+      type: Date,
+      default: null,
+    },
+
+    returnStatus: {
+      type: String,
+      enum: ["Not Requested", "Requested", "Approved", "Rejected", "Completed"],
+      default: "Not Requested",
+    },
+
+    returnReason: {
+      type: String,
+      default: "",
+    },
+
+    returnRequestedAt: {
+      type: Date,
+      default: null,
+    },
+
+    returnProcessedAt: {
       type: Date,
       default: null,
     },

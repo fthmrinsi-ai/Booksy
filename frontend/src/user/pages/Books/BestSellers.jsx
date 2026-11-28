@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Heart } from "lucide-react";
+import { Heart, ChevronDown } from "lucide-react";
 import axios from "axios";
 
 import HomeNavbar from "../../components/HomeNavbar/HomeNavbar";
@@ -20,9 +20,11 @@ const Bestsellers = () => {
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [priceRange, setPriceRange] = useState("All");
   const [selectedRating, setSelectedRating] = useState("All");
+  const [isMobileFiltersOpen, setIsMobileFiltersOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [sortBy, setSortBy] = useState("popularity");
-
+  const [currentPage, setCurrentPage] = useState(1);
+  const BOOKS_PER_PAGE = 15;
   const [wishlist, setWishlist] = useState(() => {
     try {
       return JSON.parse(localStorage.getItem("wishlist")) || [];
@@ -134,13 +136,11 @@ const Bestsellers = () => {
     localStorage.setItem("cart", JSON.stringify(cart));
 
     const currentWishlist = JSON.parse(localStorage.getItem("wishlist")) || [];
-
     const updatedWishlist = currentWishlist.filter(
       (item) => item.id !== book.id,
     );
 
     localStorage.setItem("wishlist", JSON.stringify(updatedWishlist));
-
     setWishlist(updatedWishlist);
     setAddedToCart(true);
   };
@@ -148,7 +148,6 @@ const Bestsellers = () => {
   // WISHLIST
   const handleWishlist = (book) => {
     const currentWishlist = JSON.parse(localStorage.getItem("wishlist")) || [];
-
     const alreadyAdded = currentWishlist.some((item) => item.id === book.id);
 
     const updatedWishlist = alreadyAdded
@@ -156,7 +155,6 @@ const Bestsellers = () => {
       : [...currentWishlist, book];
 
     localStorage.setItem("wishlist", JSON.stringify(updatedWishlist));
-
     setWishlist(updatedWishlist);
   };
 
@@ -190,13 +188,31 @@ const Bestsellers = () => {
         selectedRating === "All" || book.rating >= Number(selectedRating),
     )
     .sort((a, b) => {
+      if (sortBy === "newest") {
+        const dateA = new Date(a.publicationDate || 0).getTime() || 0;
+        const dateB = new Date(b.publicationDate || 0).getTime() || 0;
+        return dateB - dateA;
+      }
+
       if (sortBy === "price-low") return a.price - b.price;
       if (sortBy === "price-high") return b.price - a.price;
+      if (sortBy === "popularity") return b.soldCount - a.soldCount;
       if (sortBy === "rating") return b.rating - a.rating;
 
-      // Default: highest number of copies ordered first.
-      return b.soldCount - a.soldCount;
+      return 0;
     });
+
+  // PAGINATION
+  const totalPages = Math.ceil(filteredBooks.length / BOOKS_PER_PAGE);
+  const paginatedBooks = filteredBooks.slice(
+    (currentPage - 1) * BOOKS_PER_PAGE,
+    currentPage * BOOKS_PER_PAGE,
+  );
+
+  // Reset to page 1 when filters or search change
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [selectedCategory, priceRange, selectedRating, searchTerm, sortBy]);
 
   const clearFilters = () => {
     setSelectedCategory("All");
@@ -206,10 +222,14 @@ const Bestsellers = () => {
     setSortBy("popularity");
   };
 
+  const activeFilterCount =
+    (selectedCategory !== "All" ? 1 : 0) +
+    (priceRange !== "All" ? 1 : 0) +
+    (selectedRating !== "All" ? 1 : 0);
+
   return (
     <>
       <HomeNavbar />
-
       <main className="books-page">
         <div className="books-container">
           <div className="books-breadcrumb">
@@ -238,82 +258,108 @@ const Bestsellers = () => {
           </div>
 
           <div className="books-layout">
-            {/* FILTER SIDEBAR */}
-            <aside className="books-sidebar">
-              <h2>Filters</h2>
+            {/* FILTER SIDEBAR & MOBILE COLLAPSIBLE DROPDOWN */}
+            <aside
+              className={`books-sidebar ${isMobileFiltersOpen ? "open" : ""}`}
+            >
+              <button
+                type="button"
+                className="mobile-filter-trigger"
+                aria-expanded={isMobileFiltersOpen}
+                onClick={() => setIsMobileFiltersOpen((prev) => !prev)}
+              >
+                <span className="mobile-filter-title-wrap">
+                  <span>Filters</span>
+                  {activeFilterCount > 0 && (
+                    <span className="mobile-filter-badge">
+                      {activeFilterCount}
+                    </span>
+                  )}
+                </span>
+                <ChevronDown
+                  size={18}
+                  className={`mobile-filter-chevron ${
+                    isMobileFiltersOpen ? "open" : ""
+                  }`}
+                />
+              </button>
 
-              <div className="filter-group">
-                <h3>Categories</h3>
+              <h2 className="desktop-filter-heading">Filters</h2>
 
-                <label>
-                  <input
-                    type="radio"
-                    name="bestseller-category"
-                    checked={selectedCategory === "All"}
-                    onChange={() => setSelectedCategory("All")}
-                  />
-                  <span>All Categories</span>
-                </label>
+              <div className="filters-dropdown-body">
+                <div className="filter-group">
+                  <h3>Categories</h3>
 
-                {categories.map((category) => (
-                  <label key={category._id}>
+                  <label>
                     <input
                       type="radio"
                       name="bestseller-category"
-                      checked={selectedCategory === category.name}
-                      onChange={() => setSelectedCategory(category.name)}
+                      checked={selectedCategory === "All"}
+                      onChange={() => setSelectedCategory("All")}
                     />
-                    <span>{category.name}</span>
+                    <span>All Categories</span>
                   </label>
-                ))}
+
+                  {categories.map((category) => (
+                    <label key={category._id}>
+                      <input
+                        type="radio"
+                        name="bestseller-category"
+                        checked={selectedCategory === category.name}
+                        onChange={() => setSelectedCategory(category.name)}
+                      />
+                      <span>{category.name}</span>
+                    </label>
+                  ))}
+                </div>
+
+                <div className="filter-group">
+                  <h3>Price</h3>
+
+                  {[
+                    ["All", "All Prices"],
+                    ["under200", "Under ₹200"],
+                    ["200-500", "₹200 - ₹500"],
+                    ["500-1000", "₹500 - ₹1000"],
+                    ["above1000", "Above ₹1000"],
+                  ].map(([value, label]) => (
+                    <label key={value}>
+                      <input
+                        type="radio"
+                        name="bestseller-price"
+                        checked={priceRange === value}
+                        onChange={() => setPriceRange(value)}
+                      />
+                      <span>{label}</span>
+                    </label>
+                  ))}
+                </div>
+
+                <div className="filter-group">
+                  <h3>Rating</h3>
+
+                  {[
+                    ["All", "All Ratings"],
+                    ["4", "4★ & above"],
+                    ["3", "3★ & above"],
+                    ["2", "2★ & above"],
+                  ].map(([value, label]) => (
+                    <label key={value}>
+                      <input
+                        type="radio"
+                        name="bestseller-rating"
+                        checked={selectedRating === value}
+                        onChange={() => setSelectedRating(value)}
+                      />
+                      <span>{label}</span>
+                    </label>
+                  ))}
+                </div>
+
+                <button className="clear-filter-btn" onClick={clearFilters}>
+                  Clear Filters
+                </button>
               </div>
-
-              <div className="filter-group">
-                <h3>Price</h3>
-
-                {[
-                  ["All", "All Prices"],
-                  ["under200", "Under ₹200"],
-                  ["200-500", "₹200 - ₹500"],
-                  ["500-1000", "₹500 - ₹1000"],
-                  ["above1000", "Above ₹1000"],
-                ].map(([value, label]) => (
-                  <label key={value}>
-                    <input
-                      type="radio"
-                      name="bestseller-price"
-                      checked={priceRange === value}
-                      onChange={() => setPriceRange(value)}
-                    />
-                    <span>{label}</span>
-                  </label>
-                ))}
-              </div>
-
-              <div className="filter-group">
-                <h3>Rating</h3>
-
-                {[
-                  ["All", "All Ratings"],
-                  ["4", "4★ & above"],
-                  ["3", "3★ & above"],
-                  ["2", "2★ & above"],
-                ].map(([value, label]) => (
-                  <label key={value}>
-                    <input
-                      type="radio"
-                      name="bestseller-rating"
-                      checked={selectedRating === value}
-                      onChange={() => setSelectedRating(value)}
-                    />
-                    <span>{label}</span>
-                  </label>
-                ))}
-              </div>
-
-              <button className="clear-filter-btn" onClick={clearFilters}>
-                Clear Filters
-              </button>
             </aside>
 
             {/* BESTSELLERS CONTENT */}
@@ -326,9 +372,29 @@ const Bestsellers = () => {
                 <div className="books-heading">
                   <h1>Bestsellers</h1>
                   <p>
-                    Showing {filteredBooks.length} bestseller
-                    {filteredBooks.length !== 1 ? "s" : ""}
+                    Showing{" "}
+                    {filteredBooks.length === 0
+                      ? 0
+                      : (currentPage - 1) * BOOKS_PER_PAGE + 1}
+                    –
+                    {Math.min(
+                      currentPage * BOOKS_PER_PAGE,
+                      filteredBooks.length,
+                    )}{" "}
+                    of {filteredBooks.length} results
                   </p>
+                </div>
+                <div className="books-sort">
+                  <select
+                    value={sortBy}
+                    onChange={(e) => setSortBy(e.target.value)}
+                  >
+                    <option value="newest">Newest Arrivals</option>
+                    <option value="price-low">Price: Low to High</option>
+                    <option value="price-high">Price: High to Low</option>
+                    <option value="popularity">Popularity</option>
+                    <option value="rating">Top Rated</option>
+                  </select>
                 </div>
               </div>
 
@@ -344,17 +410,18 @@ const Bestsellers = () => {
                   </div>
                 ) : (
                   <div className="books-grid">
-                    {filteredBooks.map((book, index) => {
+                    {paginatedBooks.map((book) => {
                       const discountedPrice =
                         book.price * (1 - book.discount / 100);
 
-                      return (
-                        <article className="book-card" key={book.id}>
-                          <div className="book-image-box">
-                            <span className="bestseller-rank">
-                              #{index + 1} Bestseller
-                            </span>
+                      const isOutOfStock = !book.isAvailable || book.stock <= 0;
 
+                      return (
+                        <article
+                          className={`book-card ${isOutOfStock ? "out-of-stock" : ""}`}
+                          key={book.id}
+                        >
+                          <div className="book-image-box">
                             <button
                               type="button"
                               className={`wishlist-heart ${
@@ -369,8 +436,8 @@ const Bestsellers = () => {
                               aria-label="Add to wishlist"
                             >
                               <Heart
-                                size={19}
-                                strokeWidth={2}
+                                size={16}
+                                strokeWidth={2.1}
                                 fill={
                                   wishlist.some((item) => item.id === book.id)
                                     ? "currentColor"
@@ -378,6 +445,12 @@ const Bestsellers = () => {
                                 }
                               />
                             </button>
+
+                            {isOutOfStock && (
+                              <span className="out-of-stock-badge">
+                                OUT OF STOCK
+                              </span>
+                            )}
 
                             <img
                               src={book.image}
@@ -388,15 +461,16 @@ const Bestsellers = () => {
 
                           <div className="book-card-details">
                             <h3>{book.title}</h3>
+
                             <p className="book-author">{book.author}</p>
 
                             <div className="book-rating">
                               <span>
-                                {"★★★★★".split("").map((star, starIndex) => (
+                                {"★★★★★".split("").map((star, index) => (
                                   <span
-                                    key={starIndex}
+                                    key={index}
                                     className={
-                                      starIndex < Math.round(book.rating)
+                                      index < Math.round(book.rating)
                                         ? "active-star"
                                         : ""
                                     }
@@ -405,36 +479,29 @@ const Bestsellers = () => {
                                   </span>
                                 ))}
                               </span>
+
                               <small>
                                 {book.rating > 0 ? book.rating : "No rating"}
                               </small>
                             </div>
 
-                            <p className="bestseller-sold-count">
-                              {book.soldCount}{" "}
-                              {book.soldCount === 1 ? "copy" : "copies"} ordered
-                            </p>
-
-                            <div className="offer-price-row">
-                              <span className="offer-current-price">
-                                ₹{discountedPrice.toFixed(2)}
-                              </span>
-
-                              {book.discount > 0 && (
-                                <span className="offer-original-price">
-                                  ₹{book.price.toFixed(2)}
-                                </span>
-                              )}
+                            <div className="book-price">
+                              ₹{discountedPrice.toFixed(2)}
+                              <span className="old-price">₹{book.price}</span>
                             </div>
 
                             <button
-                              className="quick-view-button"
+                              type="button"
+                              className={`quick-view-button ${
+                                isOutOfStock ? "disabled-stock-button" : ""
+                              }`}
+                              disabled={isOutOfStock}
                               onClick={() => {
                                 setQuickViewBook(book);
                                 setAddedToCart(false);
                               }}
                             >
-                              Quick View
+                              {isOutOfStock ? "OUT OF STOCK" : "Quick View"}
                             </button>
                           </div>
                         </article>
@@ -443,6 +510,49 @@ const Bestsellers = () => {
                   </div>
                 )}
               </section>
+
+              {/* PAGINATION */}
+              {!loading && !error && totalPages > 1 && (
+                <div className="books-pagination">
+                  <span>
+                    Showing {(currentPage - 1) * BOOKS_PER_PAGE + 1} to{" "}
+                    {Math.min(
+                      currentPage * BOOKS_PER_PAGE,
+                      filteredBooks.length,
+                    )}{" "}
+                    of {filteredBooks.length} books
+                  </span>
+
+                  <div className="books-pagination-buttons">
+                    <button
+                      disabled={currentPage === 1}
+                      onClick={() => setCurrentPage((page) => page - 1)}
+                    >
+                      ‹
+                    </button>
+
+                    {Array.from(
+                      { length: totalPages },
+                      (_, index) => index + 1,
+                    ).map((page) => (
+                      <button
+                        key={page}
+                        className={currentPage === page ? "active" : ""}
+                        onClick={() => setCurrentPage(page)}
+                      >
+                        {page}
+                      </button>
+                    ))}
+
+                    <button
+                      disabled={currentPage === totalPages}
+                      onClick={() => setCurrentPage((page) => page + 1)}
+                    >
+                      ›
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         </div>
@@ -472,43 +582,36 @@ const Bestsellers = () => {
             </div>
 
             <div className="quick-view-content">
-              <span className="booksy-label">BOOKSY BESTSELLER</span>
-
+              {quickViewBook.stock <= 0 ? (
+                <span className="out-of-stock-badge quick-stock-badge">
+                  OUT OF STOCK
+                </span>
+              ) : (
+                <span className="booksy-label">BOOKSY CURATED</span>
+              )}
               <h2>{quickViewBook.title}</h2>
+
               <p className="quick-author">{quickViewBook.author}</p>
 
               <div className="quick-rating">
                 <span>★★★★★</span>
+
                 <small>
                   {quickViewBook.rating} ({quickViewBook.reviews} Reviews)
                 </small>
               </div>
 
-              <div className="quick-price">
-                ₹
-                {(
-                  quickViewBook.price *
-                  (1 - quickViewBook.discount / 100)
-                ).toFixed(2)}
-                {quickViewBook.discount > 0 && (
-                  <span className="offer-original-price">
-                    ₹{quickViewBook.price.toFixed(2)}
-                  </span>
-                )}
-              </div>
+              <div className="quick-price">₹{quickViewBook.price}</div>
 
               <p className="quick-description">{quickViewBook.description}</p>
-
-              <p className="bestseller-sold-count">
-                {quickViewBook.soldCount} copies ordered
-              </p>
 
               <div className="quick-view-actions">
                 <button
                   className="quick-add-cart-button"
                   onClick={() => handleAddToCart(quickViewBook)}
                   disabled={
-                    !quickViewBook.isAvailable || quickViewBook.stock <= 0
+                    quickViewBook.isAvailable === false ||
+                    quickViewBook.stock <= 0
                   }
                 >
                   {quickViewBook.stock <= 0
@@ -517,17 +620,34 @@ const Bestsellers = () => {
                       ? "Product Added to Cart"
                       : "Add to Cart"}
                 </button>
-
                 <button
+                  type="button"
                   className={
-                    wishlist.some((item) => item.id === quickViewBook.id)
+                    wishlist.some(
+                      (item) => String(item.id) === String(quickViewBook.id),
+                    )
                       ? "quick-wishlist-button active"
                       : "quick-wishlist-button"
                   }
                   onClick={() => handleWishlist(quickViewBook)}
-                  aria-label="Add to wishlist"
+                  aria-label={
+                    wishlist.some(
+                      (item) => String(item.id) === String(quickViewBook.id),
+                    )
+                      ? "Remove from wishlist"
+                      : "Add to wishlist"
+                  }
                 >
-                  ♡
+                  <Heart
+                    size={21}
+                    fill={
+                      wishlist.some(
+                        (item) => String(item.id) === String(quickViewBook.id),
+                      )
+                        ? "currentColor"
+                        : "none"
+                    }
+                  />
                 </button>
               </div>
 

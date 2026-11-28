@@ -29,11 +29,7 @@ const adminLogin = async (req, res) => {
     }
 
     // Check password
-    const isPasswordCorrect = await bcrypt.compare(
-      password,
-      admin.password
-    );
-
+    const isPasswordCorrect = await bcrypt.compare(password, admin.password);
     if (!isPasswordCorrect) {
       return res.status(401).json({
         success: false,
@@ -42,11 +38,7 @@ const adminLogin = async (req, res) => {
     }
 
     // Generate token
-    const token = generateToken(
-      admin._id,
-      "admin",
-      admin.tokenVersion
-    );
+    const token = generateToken(admin._id, "admin", admin.tokenVersion);
 
     res.status(200).json({
       success: true,
@@ -60,7 +52,6 @@ const adminLogin = async (req, res) => {
         email: admin.email,
       },
     });
-
   } catch (error) {
     console.error("Admin Login Error:", error);
 
@@ -71,10 +62,7 @@ const adminLogin = async (req, res) => {
   }
 };
 
-
-
 // ADMIN FORGOT PASSWORD
-
 
 const forgotPassword = async (req, res) => {
   try {
@@ -118,14 +106,13 @@ const forgotPassword = async (req, res) => {
         <p>This OTP will expire in 10 minutes.</p>
 
         <p>If you did not request this, please ignore this email.</p>
-      `
+      `,
     );
 
     res.status(200).json({
       success: true,
       message: "OTP sent to your email",
     });
-
   } catch (error) {
     console.error("Admin Forgot Password Error:", error);
 
@@ -136,9 +123,7 @@ const forgotPassword = async (req, res) => {
   }
 };
 
-
 // VERIFY ADMIN OTP
-
 
 const verifyOTP = async (req, res) => {
   try {
@@ -176,7 +161,6 @@ const verifyOTP = async (req, res) => {
       success: true,
       message: "OTP verified successfully",
     });
-
   } catch (error) {
     console.error("Admin Verify OTP Error:", error);
 
@@ -186,8 +170,6 @@ const verifyOTP = async (req, res) => {
     });
   }
 };
-
-
 
 // ADMIN RESET PASSWORD
 
@@ -241,7 +223,6 @@ const resetPassword = async (req, res) => {
       success: true,
       message: "Password reset successfully",
     });
-
   } catch (error) {
     console.error("Admin Reset Password Error:", error);
 
@@ -251,8 +232,6 @@ const resetPassword = async (req, res) => {
     });
   }
 };
-
-
 
 // ADMIN LOGOUT
 
@@ -271,7 +250,6 @@ const adminLogout = async (req, res) => {
       success: true,
       message: "Admin logged out successfully",
     });
-
   } catch (error) {
     console.error("Admin Logout Error:", error);
 
@@ -281,11 +259,117 @@ const adminLogout = async (req, res) => {
     });
   }
 };
+const getAdminDetails = async (req, res) => {
+  try {
+    const admin = await Admin.findById(req.admin._id).select(
+      "name email createdAt updatedAt",
+    );
 
+    if (!admin) {
+      return res.status(404).json({
+        success: false,
+        message: "Admin account not found",
+      });
+    }
 
+    res.status(200).json({
+      success: true,
+      admin,
+    });
+  } catch (error) {
+    console.error("Get Admin Details Error:", error);
 
-// EXPORT
+    res.status(500).json({
+      success: false,
+      message: "Unable to fetch admin details",
+    });
+  }
+};
 
+const changeAdminPassword = async (req, res) => {
+  try {
+    const { currentPassword, newPassword, confirmPassword } = req.body;
+
+    if (!currentPassword || !newPassword || !confirmPassword) {
+      return res.status(400).json({
+        success: false,
+        message: "All password fields are required",
+      });
+    }
+
+    if (newPassword.length < 8) {
+      return res.status(400).json({
+        success: false,
+        message: "Password must contain at least 8 characters",
+      });
+    }
+
+    const strongPassword =
+      /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z\d]).{8,}$/;
+
+    if (!strongPassword.test(newPassword)) {
+      return res.status(400).json({
+        success: false,
+        message:
+          "Password must include uppercase, lowercase, number, and special character",
+      });
+    }
+
+    if (newPassword !== confirmPassword) {
+      return res.status(400).json({
+        success: false,
+        message: "New password and confirm password do not match",
+      });
+    }
+
+    if (currentPassword === newPassword) {
+      return res.status(400).json({
+        success: false,
+        message: "New password must be different from current password",
+      });
+    }
+
+    const admin = await Admin.findById(req.admin._id);
+
+    if (!admin) {
+      return res.status(404).json({
+        success: false,
+        message: "Admin account not found",
+      });
+    }
+
+    const isPasswordCorrect = await bcrypt.compare(
+      currentPassword,
+      admin.password,
+    );
+
+    if (!isPasswordCorrect) {
+      return res.status(400).json({
+        success: false,
+        message: "Current password is incorrect",
+      });
+    }
+
+    admin.password = await bcrypt.hash(newPassword, 10);
+    admin.tokenVersion += 1;
+    admin.resetOTP = null;
+    admin.resetOTPExpires = null;
+
+    await admin.save();
+
+    res.status(200).json({
+      success: true,
+      message: "Password changed successfully. Please login again.",
+    });
+  } catch (error) {
+    console.error("Change Admin Password Error:", error);
+
+    res.status(500).json({
+      success: false,
+      message: "Unable to change password",
+    });
+  }
+};
 
 module.exports = {
   adminLogin,
@@ -293,4 +377,6 @@ module.exports = {
   verifyOTP,
   resetPassword,
   adminLogout,
+  getAdminDetails,
+  changeAdminPassword,
 };

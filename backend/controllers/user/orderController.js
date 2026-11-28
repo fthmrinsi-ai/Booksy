@@ -2,7 +2,8 @@ const mongoose = require("mongoose");
 const Order = require("../../models/Order");
 const Product = require("../../models/Product");
 
-// CREATE ORDER
+const CANCELLABLE_STATUSES = ["Pending", "Confirmed", "Processing", "Packed"];
+
 const createOrder = async (req, res) => {
   let createdOrder = null;
   const updatedStock = [];
@@ -10,15 +11,13 @@ const createOrder = async (req, res) => {
   try {
     const { items, shippingAddress, paymentMethod = "COD" } = req.body;
 
-    // Validate items
+    // Validate cart
     if (!Array.isArray(items) || items.length === 0) {
       return res.status(400).json({
         success: false,
         message: "Your cart is empty",
       });
     }
-
-    // Validate shipping address
     if (
       !shippingAddress ||
       !shippingAddress.name?.trim() ||
@@ -33,7 +32,6 @@ const createOrder = async (req, res) => {
       });
     }
 
-    // Only COD is supported by this controller
     if (paymentMethod !== "COD") {
       return res.status(400).json({
         success: false,
@@ -41,7 +39,6 @@ const createOrder = async (req, res) => {
       });
     }
 
-    // Combine duplicate product IDs to validate total quantity correctly
     const quantities = new Map();
 
     for (const item of items) {
@@ -73,10 +70,10 @@ const createOrder = async (req, res) => {
     }
 
     const orderItems = [];
+
     let subtotal = 0;
     let totalDiscount = 0;
 
-    // Fetch products and calculate prices from the database
     for (const [productId, quantity] of quantities) {
       const product = await Product.findOne({
         _id: productId,
@@ -123,6 +120,7 @@ const createOrder = async (req, res) => {
 
       subtotal += price * quantity;
       totalDiscount += discountPerItem * quantity;
+
       const productImage = product.images?.[0] || "";
 
       const image = productImage.startsWith("http")
@@ -142,7 +140,6 @@ const createOrder = async (req, res) => {
       });
     }
 
-    // Calculate final totals
     subtotal = Math.round(subtotal * 100) / 100;
     totalDiscount = Math.round(totalDiscount * 100) / 100;
 
@@ -160,7 +157,6 @@ const createOrder = async (req, res) => {
 
     const orderId = `BKS-${Date.now()}`;
 
-    // Save the order
     createdOrder = await Order.create({
       orderId,
       user: req.user._id,
@@ -187,8 +183,6 @@ const createOrder = async (req, res) => {
       status: "Pending",
     });
 
-    // Reduce stock with an atomic condition.
-    // Restore previously reduced stock if any update fails.
     for (const item of orderItems) {
       const stockUpdate = await Product.updateOne(
         {
@@ -205,26 +199,7 @@ const createOrder = async (req, res) => {
       );
 
       if (stockUpdate.modifiedCount !== 1) {
-        for (const updatedItem of updatedStock) {
-          await Product.updateOne(
-            { _id: updatedItem.product },
-            {
-              $inc: {
-                stockQuantity: updatedItem.quantity,
-              },
-            },
-          );
-        }
-
-        updatedStock.length = 0;
-
-        await Order.deleteOne({ _id: createdOrder._id });
-        createdOrder = null;
-
-        return res.status(409).json({
-          success: false,
-          message: `Stock changed for ${item.title}. Please try again.`,
-        });
+        throw new Error(`Stock changed for ${item.title}. Please try again.`);
       }
 
       updatedStock.push({
@@ -241,7 +216,7 @@ const createOrder = async (req, res) => {
   } catch (error) {
     console.error("Create Order Error:", error);
 
-    // Attempt cleanup if an error occurs after saving the order
+    // Roll back stock
     for (const item of updatedStock) {
       try {
         await Product.updateOne(
@@ -259,7 +234,9 @@ const createOrder = async (req, res) => {
 
     if (createdOrder) {
       try {
-        await Order.deleteOne({ _id: createdOrder._id });
+        await Order.deleteOne({
+          _id: createdOrder._id,
+        });
       } catch (deleteError) {
         console.error("Order cleanup Error:", deleteError);
       }
@@ -267,12 +244,13 @@ const createOrder = async (req, res) => {
 
     return res.status(500).json({
       success: false,
-      message: "Failed to place order",
+      message: error.message.includes("Stock changed")
+        ? error.message
+        : "Failed to place order",
     });
   }
 };
 
-// GET MY ORDERS
 const getMyOrders = async (req, res) => {
   try {
     const orders = await Order.find({
@@ -293,10 +271,11 @@ const getMyOrders = async (req, res) => {
   }
 };
 
-// GET MY SINGLE ORDER
 const getMyOrderById = async (req, res) => {
   try {
-    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+    const { id } = req.params;
+
+    if (!mongoose.Types.ObjectId.isValid(id)) {
       return res.status(400).json({
         success: false,
         message: "Invalid order ID",
@@ -304,7 +283,7 @@ const getMyOrderById = async (req, res) => {
     }
 
     const order = await Order.findOne({
-      _id: req.params.id,
+      _id: id,
       user: req.user._id,
     });
 
@@ -329,8 +308,196 @@ const getMyOrderById = async (req, res) => {
   }
 };
 
+const cancelMyOrder = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { cancelReason } = req.body;
+
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid order ID",
+      });
+    }
+
+    if (typeof cancelReason !== "string" || !cancelReason.trim()) {
+      return res.status(400).json({
+        success: false,
+        message: "Please provide a cancellation reason",
+      });
+    }
+    console.log("Cancel Order ID:", id);
+    console.log("Logged-in User ID:", req.user._id);
+
+    const checkOrder = await Order.findById(id);
+
+    console.log("Order Found:", !!checkOrder);
+    console.log("Order User ID:", checkOrder?.user);
+    console.log("Order Status:", checkOrder?.status);
+    console.log("Cancellable Statuses:", CANCELLABLE_STATUSES);
+    const order = await Order.findOneAndUpdate(
+      {
+        _id: id,
+        user: req.user._id,
+        status: {
+          $in: CANCELLABLE_STATUSES,
+        },
+      },
+      {
+        $set: {
+          status: "Cancelled",
+          cancelReason: cancelReason.trim(),
+          cancelledAt: new Date(),
+        },
+      },
+      {
+        new: true,
+        runValidators: true,
+      },
+    );
+
+    if (!order) {
+      const existingOrder = await Order.findOne({
+        _id: id,
+        user: req.user._id,
+      });
+
+      if (!existingOrder) {
+        return res.status(404).json({
+          success: false,
+          message: "Order not found",
+        });
+      }
+
+      return res.status(400).json({
+        success: false,
+        message: "This order can no longer be cancelled",
+      });
+    }
+
+    try {
+      await Product.bulkWrite(
+        order.items.map((item) => ({
+          updateOne: {
+            filter: {
+              _id: item.product,
+            },
+            update: {
+              $inc: {
+                stockQuantity: item.quantity,
+              },
+            },
+          },
+        })),
+      );
+    } catch (stockError) {
+      console.error("Stock Restoration Error:", stockError);
+
+      return res.status(500).json({
+        success: false,
+        message:
+          "Order was cancelled, but stock restoration failed. Please contact support.",
+        order,
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "Order cancelled successfully",
+      order,
+    });
+  } catch (error) {
+    console.error("Cancel Order Error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Unable to cancel order",
+    });
+  }
+};
+
+const requestOrderReturn = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { returnReason } = req.body;
+
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid order ID",
+      });
+    }
+
+    if (typeof returnReason !== "string" || !returnReason.trim()) {
+      return res.status(400).json({
+        success: false,
+        message: "Please provide a return reason",
+      });
+    }
+
+    const order = await Order.findOne({
+      _id: id,
+      user: req.user._id,
+    });
+
+    if (!order) {
+      return res.status(404).json({
+        success: false,
+        message: "Order not found",
+      });
+    }
+    if (order.status !== "Delivered" || !order.deliveredAt) {
+      return res.status(400).json({
+        success: false,
+        message: "Only delivered orders can be returned",
+      });
+    }
+
+    if (order.returnStatus && order.returnStatus !== "Not Requested") {
+      return res.status(400).json({
+        success: false,
+        message: "A return request already exists for this order",
+      });
+    }
+
+    // Return period: 7 days from delivery
+    const sevenDays = 7 * 24 * 60 * 60 * 1000;
+
+    const returnDeadline = new Date(order.deliveredAt.getTime() + sevenDays);
+
+    if (Date.now() > returnDeadline.getTime()) {
+      return res.status(400).json({
+        success: false,
+        message: "The return period for this order has expired",
+      });
+    }
+
+    // Save return request
+    order.returnStatus = "Requested";
+    order.returnReason = returnReason.trim();
+    order.returnRequestedAt = new Date();
+
+    await order.save();
+
+    return res.status(200).json({
+      success: true,
+      message: "Return request submitted successfully",
+      order,
+    });
+  } catch (error) {
+    console.error("Return Request Error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Unable to submit return request",
+    });
+  }
+};
+
 module.exports = {
   createOrder,
   getMyOrders,
   getMyOrderById,
+  cancelMyOrder,
+  requestOrderReturn,
 };

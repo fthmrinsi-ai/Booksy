@@ -285,16 +285,14 @@ const BookDetails = () => {
 
   const originalPrice = book ? book.originalPrice : 0;
   const sellingPrice = book ? book.price : 0;
-
   const discount = getDiscountPercentage(originalPrice, sellingPrice);
-
   const stock = book?.stock ?? 0;
   const isAvailable = Boolean(book?.isAvailable && stock > 0);
+  const maxOrderQuantity = Math.min(stock, 5);
 
   const increaseQuantity = () => {
-    setQuantity((current) => Math.min(current + 1, stock));
+    setQuantity((current) => Math.min(current + 1, maxOrderQuantity));
   };
-
   const decreaseQuantity = () => {
     setQuantity((current) => Math.max(current - 1, 1));
   };
@@ -341,8 +339,6 @@ const BookDetails = () => {
 
       localStorage.setItem("cart", JSON.stringify(cart));
 
-      // Keep the existing Booksy behavior of removing an added book
-      // from the wishlist.
       const wishlist = JSON.parse(localStorage.getItem("wishlist") || "[]");
 
       localStorage.setItem(
@@ -366,7 +362,10 @@ const BookDetails = () => {
   // BUY NOW
   const handleBuyNow = () => {
     if (!book || !isAvailable) return;
-
+    if (quantity > 5 || quantity > stock) {
+      setError("You can order a maximum of 5 copies of this book.");
+      return;
+    }
     const token = localStorage.getItem("token");
 
     if (!token) {
@@ -691,7 +690,7 @@ const BookDetails = () => {
                     <button
                       type="button"
                       onClick={increaseQuantity}
-                      disabled={quantity >= stock}
+                      disabled={quantity >= maxOrderQuantity}
                       aria-label="Increase quantity"
                     >
                       +

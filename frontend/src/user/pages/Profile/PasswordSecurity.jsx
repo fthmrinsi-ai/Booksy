@@ -94,13 +94,6 @@ const PasswordSecurity = () => {
     }
   };
 
-  const handleLogoutOtherSessions = () => {
-    setMessageType("error");
-    setMessage(
-      "Connect this action to a backend endpoint that revokes other sessions.",
-    );
-  };
-
   return (
     <div className="security-page">
       <HomeNavbar />
@@ -108,18 +101,22 @@ const PasswordSecurity = () => {
       {/* Account hero */}
       <section className="security-hero">
         <div className="security-hero-overlay" />
+
         <div className="security-hero-content">
           <span className="security-eyebrow">MY ACCOUNT</span>
+
           <h1>
             Your Privacy,
             <br />
             Your Peace of Mind
           </h1>
+
           <div className="security-gold-divider">
             <span />
             ❧
             <span />
           </div>
+
           <p>
             Keep your account safe and secure.
             <br />
@@ -127,7 +124,6 @@ const PasswordSecurity = () => {
           </p>
         </div>
       </section>
-
       <main className="security-layout">
         {/* Account sidebar */}
         <ProfileSidebar />
@@ -341,25 +337,6 @@ const PasswordSecurity = () => {
                 </p>
               </article>
             </div>
-          </section>
-
-          {/* Session security */}
-          <section className="security-card sessions-card">
-            <div className="session-device-icon">▣</div>
-            <div className="session-device-copy">
-              <h3>Session Security</h3>
-              <p>
-                Sign out of other devices if you think someone else has accessed
-                your account.
-              </p>
-            </div>
-            <button
-              type="button"
-              className="security-secondary-button"
-              onClick={handleLogoutOtherSessions}
-            >
-              Manage Sessions
-            </button>
           </section>
         </div>
       </main>

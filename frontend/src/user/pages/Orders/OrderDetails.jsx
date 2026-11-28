@@ -15,7 +15,11 @@ import {
 import ProfileSidebar from "../../components/Sidebar/Sidebar";
 import HomeNavbar from "../../components/HomeNavbar/HomeNavbar";
 import Footer from "../../components/Footer/Footer";
-import { getMyOrders } from "../../services/orderService";
+import {
+  getMyOrders,
+  cancelMyOrder,
+  requestOrderReturn,
+} from "../../services/orderService";
 import "./OrderDetails.css";
 
 const formatPrice = (amount) =>
@@ -51,17 +55,35 @@ const steps = [
 const getProgress = (status) => {
   switch (status?.toLowerCase()) {
     case "pending":
+    case "confirmed":
       return 0;
+
     case "processing":
+    case "packed":
       return 1;
+
     case "shipped":
     case "out for delivery":
       return 2;
+
     case "delivered":
       return 3;
+
     default:
       return -1;
   }
+};
+
+const getReturnDeadline = (deliveredAt) => {
+  if (!deliveredAt) return null;
+
+  const deliveryDate = new Date(deliveredAt);
+
+  if (Number.isNaN(deliveryDate.getTime())) {
+    return null;
+  }
+
+  return new Date(deliveryDate.getTime() + 7 * 24 * 60 * 60 * 1000);
 };
 
 const OrderDetails = () => {
@@ -71,6 +93,13 @@ const OrderDetails = () => {
   const [order, setOrder] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [actionType, setActionType] = useState("");
+  const [actionReason, setActionReason] = useState("");
+  const [actionLoading, setActionLoading] = useState(false);
+  const [actionMessage, setActionMessage] = useState({
+    type: "",
+    text: "",
+  });
 
   useEffect(() => {
     let isMounted = true;
@@ -140,6 +169,107 @@ const OrderDetails = () => {
 
   const isCancelled = status.toLowerCase() === "cancelled";
 
+  const cancellableStatuses = ["pending", "confirmed", "processing", "packed"];
+
+  const canCancelOrder = cancellableStatuses.includes(status.toLowerCase());
+
+  const returnStatus = order?.returnStatus || "Not Requested";
+
+  const returnDeadline = getReturnDeadline(order?.deliveredAt);
+
+  const isReturnExpired =
+    returnDeadline !== null && Date.now() >= returnDeadline.getTime();
+
+  const canRequestReturn =
+    status.toLowerCase() === "delivered" &&
+    returnStatus === "Not Requested" &&
+    returnDeadline !== null &&
+    !isReturnExpired;
+
+  const handleOrderAction = async (event) => {
+    event.preventDefault();
+
+    const reason = actionReason.trim();
+
+    if (!reason) {
+      setActionMessage({
+        type: "error",
+        text: "Please enter a reason before continuing.",
+      });
+      return;
+    }
+
+    if (reason.length < 5) {
+      setActionMessage({
+        type: "error",
+        text: "Please enter at least 5 characters.",
+      });
+      return;
+    }
+
+    try {
+      setActionLoading(true);
+      setActionMessage({ type: "", text: "" });
+
+      let response;
+
+      if (actionType === "cancel") {
+        response = await cancelMyOrder(order._id, reason);
+      } else if (actionType === "return") {
+        response = await requestOrderReturn(order._id, reason);
+      }
+
+      if (!response?.success) {
+        throw new Error(response?.message || "Unable to process your request.");
+      }
+
+      setActionMessage({
+        type: "success",
+        text:
+          response.message ||
+          (actionType === "cancel"
+            ? "Your order has been cancelled successfully."
+            : "Your return request has been submitted successfully."),
+      });
+
+      setActionType("");
+      setActionReason("");
+
+      try {
+        const refreshedResponse = await getMyOrders();
+
+        if (refreshedResponse.success) {
+          const updatedOrder = (refreshedResponse.orders || []).find(
+            (item) =>
+              item._id === order._id ||
+              String(item.orderId) === String(order.orderId),
+          );
+
+          if (updatedOrder) {
+            setOrder(updatedOrder);
+          }
+        }
+      } catch {
+        setActionMessage({
+          type: "success",
+          text:
+            response.message ||
+            "Your request was submitted successfully. Please refresh to see the latest order details.",
+        });
+      }
+    } catch (err) {
+      setActionMessage({
+        type: "error",
+        text:
+          err.response?.data?.message ||
+          err.message ||
+          "Something went wrong. Please try again.",
+      });
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
   if (loading) {
     return (
       <div className="order-details-page">
@@ -180,7 +310,6 @@ const OrderDetails = () => {
     <div className="order-details-page">
       <HomeNavbar />
 
-      {/* BREADCRUMB */}
       <nav className="od-breadcrumb" aria-label="Breadcrumb">
         <button type="button" onClick={() => navigate("/home")}>
           Home
@@ -200,7 +329,6 @@ const OrderDetails = () => {
         <span>Order Details</span>
       </nav>
 
-      {/* HERO */}
       <section className="od-hero">
         <div className="od-hero-image" />
 
@@ -223,15 +351,11 @@ const OrderDetails = () => {
         </div>
       </section>
 
-      {/* MAIN LAYOUT */}
       <main className="od-container">
         <div className="od-layout">
-          {/* LEFT SIDEBAR */}
           <ProfileSidebar activeItem="orders" />
 
-          {/* RIGHT CONTENT */}
           <div className="od-main-content">
-            {/* ORDER INFORMATION */}
             <section className="od-top-card">
               <div className="od-top-copy">
                 <span className="od-section-label">ORDER INFORMATION</span>
@@ -269,7 +393,6 @@ const OrderDetails = () => {
               </div>
             </section>
 
-            {/* TRACKING */}
             <section className="od-card od-tracking-card">
               <div className="od-card-heading">
                 <div>
@@ -334,11 +457,8 @@ const OrderDetails = () => {
               </p>
             </section>
 
-            {/* TWO-COLUMN ORDER DETAILS */}
             <div className="od-content-grid">
-              {/* LEFT COLUMN */}
               <div className="od-left-column">
-                {/* ORDERED BOOKS */}
                 <section className="od-card od-items-card">
                   <div className="od-card-heading">
                     <div>
@@ -355,7 +475,6 @@ const OrderDetails = () => {
                     <div className="od-items-list">
                       {items.map((item, index) => {
                         const quantity = Number(item.quantity || 1);
-
                         const price = Number(item.price || 0);
                         const discountPercent = Number(item.discount || 0);
 
@@ -407,7 +526,6 @@ const OrderDetails = () => {
                   )}
                 </section>
 
-                {/* SHIPPING ADDRESS */}
                 <section className="od-card od-address-card">
                   <div className="od-card-heading">
                     <div>
@@ -442,9 +560,7 @@ const OrderDetails = () => {
                 </section>
               </div>
 
-              {/* RIGHT COLUMN */}
               <div className="od-right-column">
-                {/* ORDER SUMMARY */}
                 <section className="od-card od-summary-card">
                   <span className="od-section-label">PAYMENT BREAKDOWN</span>
 
@@ -486,7 +602,6 @@ const OrderDetails = () => {
                   </div>
                 </section>
 
-                {/* PAYMENT INFORMATION */}
                 <section className="od-card od-payment-card">
                   <div className="od-card-heading">
                     <div>
@@ -519,7 +634,233 @@ const OrderDetails = () => {
               </div>
             </div>
 
-            {/* BOTTOM ACTIONS */}
+            {(canCancelOrder ||
+              status.toLowerCase() === "delivered" ||
+              isCancelled) && (
+              <section className="od-card od-order-action-card">
+                <div className="od-card-heading">
+                  <div>
+                    <span className="od-section-label">ORDER MANAGEMENT</span>
+
+                    <h2>
+                      {isCancelled
+                        ? "Cancellation Details"
+                        : status.toLowerCase() === "delivered"
+                          ? "Return Your Order"
+                          : "Manage Your Order"}
+                    </h2>
+
+                    <p>
+                      {isCancelled
+                        ? "This order is no longer active."
+                        : status.toLowerCase() === "delivered"
+                          ? "Need to return a book? You can submit a return request within 7 days of delivery."
+                          : "You can cancel this order before it is shipped."}
+                    </p>
+                  </div>
+
+                  <Package className="od-heading-icon" size={25} />
+                </div>
+
+                {isCancelled && (
+                  <div className="od-action-info od-action-cancelled">
+                    <strong>Order cancelled</strong>
+
+                    {order.cancelReason && (
+                      <p>
+                        <span>Reason:</span> {order.cancelReason}
+                      </p>
+                    )}
+
+                    {order.cancelledAt && (
+                      <p>
+                        <span>Cancelled on:</span>{" "}
+                        {formatDate(order.cancelledAt, true)}
+                      </p>
+                    )}
+                  </div>
+                )}
+
+                {!isCancelled && status.toLowerCase() === "delivered" && (
+                  <div className="od-action-info">
+                    <strong>Return status: {returnStatus}</strong>
+
+                    {returnStatus === "Not Requested" && (
+                      <>
+                        <p>
+                          You can request a return within 7 days of delivery.
+                        </p>
+
+                        {returnDeadline && (
+                          <p>
+                            <span>Return request deadline:</span>{" "}
+                            {formatDate(returnDeadline, true)}
+                          </p>
+                        )}
+
+                        {!returnDeadline && (
+                          <p>
+                            The delivery date is unavailable, so a return
+                            deadline cannot be calculated.
+                          </p>
+                        )}
+
+                        {isReturnExpired && (
+                          <p>The return period for this order has expired.</p>
+                        )}
+                      </>
+                    )}
+
+                    {order.returnReason && (
+                      <p>
+                        <span>Reason:</span> {order.returnReason}
+                      </p>
+                    )}
+
+                    {order.returnRequestedAt && (
+                      <p>
+                        <span>Requested on:</span>{" "}
+                        {formatDate(order.returnRequestedAt, true)}
+                      </p>
+                    )}
+
+                    {order.returnProcessedAt && (
+                      <p>
+                        <span>Last updated:</span>{" "}
+                        {formatDate(order.returnProcessedAt, true)}
+                      </p>
+                    )}
+
+                    {returnStatus === "Requested" && (
+                      <p>
+                        Your return request has been submitted and is waiting
+                        for admin review.
+                      </p>
+                    )}
+
+                    {returnStatus === "Approved" && (
+                      <p>Your return request has been approved.</p>
+                    )}
+
+                    {returnStatus === "Rejected" && (
+                      <p>Your return request was rejected.</p>
+                    )}
+
+                    {returnStatus === "Completed" && (
+                      <p>Your return has been completed.</p>
+                    )}
+                  </div>
+                )}
+
+                {actionMessage.text && (
+                  <div
+                    className={`od-action-message ${actionMessage.type}`}
+                    role="alert"
+                  >
+                    {actionMessage.text}
+                  </div>
+                )}
+
+                {!isCancelled && (
+                  <div className="od-order-action-buttons">
+                    {canCancelOrder && (
+                      <button
+                        type="button"
+                        className="od-cancel-button"
+                        disabled={actionLoading}
+                        onClick={() => {
+                          setActionMessage({ type: "", text: "" });
+                          setActionReason("");
+                          setActionType(
+                            actionType === "cancel" ? "" : "cancel",
+                          );
+                        }}
+                      >
+                        Cancel Order
+                      </button>
+                    )}
+
+                    {canRequestReturn && (
+                      <button
+                        type="button"
+                        className="od-return-button"
+                        disabled={actionLoading}
+                        onClick={() => {
+                          setActionMessage({ type: "", text: "" });
+                          setActionReason("");
+                          setActionType(
+                            actionType === "return" ? "" : "return",
+                          );
+                        }}
+                      >
+                        Request Return
+                      </button>
+                    )}
+                  </div>
+                )}
+
+                {actionType && (
+                  <form className="od-action-form" onSubmit={handleOrderAction}>
+                    <label htmlFor="od-action-reason">
+                      {actionType === "cancel"
+                        ? "Why do you want to cancel this order?"
+                        : "Why do you want to return this order?"}
+                    </label>
+
+                    <textarea
+                      id="od-action-reason"
+                      value={actionReason}
+                      onChange={(event) => setActionReason(event.target.value)}
+                      placeholder={
+                        actionType === "cancel"
+                          ? "Please tell us why you want to cancel..."
+                          : "Please tell us why you want to return..."
+                      }
+                      rows={4}
+                      maxLength={500}
+                      disabled={actionLoading}
+                      required
+                    />
+
+                    <span className="od-reason-count">
+                      {actionReason.length}/500 characters
+                    </span>
+
+                    <div className="od-action-form-buttons">
+                      <button
+                        type="button"
+                        className="od-secondary-button"
+                        disabled={actionLoading}
+                        onClick={() => {
+                          setActionType("");
+                          setActionReason("");
+                          setActionMessage({ type: "", text: "" });
+                        }}
+                      >
+                        Go Back
+                      </button>
+
+                      <button
+                        type="submit"
+                        className={
+                          actionType === "cancel"
+                            ? "od-cancel-button"
+                            : "od-return-button"
+                        }
+                        disabled={actionLoading || !actionReason.trim()}
+                      >
+                        {actionLoading
+                          ? "Submitting..."
+                          : actionType === "cancel"
+                            ? "Confirm Cancellation"
+                            : "Submit Return Request"}
+                      </button>
+                    </div>
+                  </form>
+                )}
+              </section>
+            )}
+
             <section className="od-bottom-actions">
               <div>
                 <h3>Need to check another order?</h3>
@@ -529,17 +870,6 @@ const OrderDetails = () => {
               </div>
 
               <div className="od-action-buttons">
-                {!isCancelled && (
-                  <button
-                    type="button"
-                    className="od-primary-button"
-                    onClick={() => navigate(`/orders/${order._id}/track`)}
-                  >
-                    <Truck size={16} />
-                    Track Order
-                  </button>
-                )}
-
                 <button
                   type="button"
                   className="od-secondary-button"
