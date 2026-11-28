@@ -24,28 +24,29 @@ const AdminRoutes = () => {
   return (
     <Routes>
       {/* Public Admin Auth Pages */}
-      <Route path="/login" element={<AdminLogin />} />
-      <Route path="/forgot-password" element={<ForgotPassword />} />
-      <Route path="/verify-otp" element={<VerifyOTP />} />
-      <Route path="/reset-password" element={<ResetPassword />} />
+      <Route index element={<AdminLogin />} />
+      <Route path="login" element={<AdminLogin />} />
+      <Route path="forgot-password" element={<ForgotPassword />} />
+      <Route path="verify-otp" element={<VerifyOTP />} />
+      <Route path="reset-password" element={<ResetPassword />} />
 
       {/* Protected Admin Pages */}
       <Route element={<ProtectedRoute />}>
-        <Route path="/dashboard" element={<Dashboard />} />
-        <Route path="/users" element={<Users />} />
-        <Route path="/products" element={<Products />} />
-        <Route path="/products/add" element={<AddProduct />} />
-        <Route path="/products/:id" element={<ProductDetails />} />
-        <Route path="/categories" element={<Categories />} />
-        <Route path="/categories/add" element={<AddCategory />} />
-        <Route path="/inventory" element={<Inventory />} />
-        <Route path="/categories/:id/edit" element={<EditCategory />} />
-        <Route path="/products/:id/edit" element={<EditProduct />} />
-        <Route path="/orders" element={<Orders />} />
-        <Route path="/orders/:id" element={<OrderDetails />} />
-        <Route path="/users/:id" element={<UserDetails />} />
-        <Route path="/analytics" element={<Analytics />} />
-        <Route path="/details" element={<AdminDetails />} />
+        <Route path="dashboard" element={<Dashboard />} />
+        <Route path="users" element={<Users />} />
+        <Route path="products" element={<Products />} />
+        <Route path="products/add" element={<AddProduct />} />
+        <Route path="products/:id" element={<ProductDetails />} />
+        <Route path="categories" element={<Categories />} />
+        <Route path="categories/add" element={<AddCategory />} />
+        <Route path="inventory" element={<Inventory />} />
+        <Route path="categories/:id/edit" element={<EditCategory />} />
+        <Route path="products/:id/edit" element={<EditProduct />} />
+        <Route path="orders" element={<Orders />} />
+        <Route path="orders/:id" element={<OrderDetails />} />
+        <Route path="users/:id" element={<UserDetails />} />
+        <Route path="analytics" element={<Analytics />} />
+        <Route path="details" element={<AdminDetails />} />
       </Route>
     </Routes>
   );
