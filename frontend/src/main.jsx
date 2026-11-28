@@ -4,8 +4,7 @@ import { GoogleOAuthProvider } from "@react-oauth/google";
 
 import App from "./App.jsx";
 import "./index.css";
-import logo from "./assets/logo/logo.png";
-
+import logo from "./assets/logo/booksy-logo.png";
 const favicon = document.querySelector("link[rel='icon']");
 if (favicon) {
   favicon.href = logo;
