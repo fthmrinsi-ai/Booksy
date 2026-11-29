@@ -56,7 +56,6 @@ const createProduct = async (req, res) => {
     }
 
     const imagePaths = [];
-    const imagePaths = [];
 
     for (const file of req.files) {
       const processedImage = await sharp(file.buffer)
@@ -250,8 +249,6 @@ const updateProduct = async (req, res) => {
       }
     }
 
-    // NEW IMAGES
-    const newImagePaths = [];
     // NEW IMAGES
     const newImagePaths = [];
 
