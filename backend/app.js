@@ -22,6 +22,7 @@ const adminAnalyticsRoutes = require("./routes/admin/analyticsRoutes");
 const path = require("path");
 const app = express();
 const allowedOrigins = [
+  "https://booksy-liard.vercel.app",
   "https://booksy-hkfgd5q1u-booksy3.vercel.app",
   "https://booksy-rbewr0h1o-booksy3.vercel.app",
   "https://booksy-ten-gules.vercel.app",
