@@ -22,11 +22,11 @@ const adminAnalyticsRoutes = require("./routes/admin/analyticsRoutes");
 const path = require("path");
 const app = express();
 const allowedOrigins = [
+  "https://booksy-hkfgd5q1u-booksy3.vercel.app",
   "https://booksy-rbewr0h1o-booksy3.vercel.app",
   "https://booksy-ten-gules.vercel.app",
   "http://localhost:5173",
 ];
-
 const corsOptions = {
   origin: (origin, callback) => {
     console.log("Incoming frontend origin:", origin);
@@ -44,6 +44,7 @@ const corsOptions = {
 };
 
 app.use(cors(corsOptions));
+app.options(/.*/, cors(corsOptions));
 app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 
 app.use(express.json());
