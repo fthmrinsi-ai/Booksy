@@ -82,7 +82,11 @@ const CategoryStrip = () => {
                 <div className="category-card-image">
                   {category.coverImage ? (
                     <img
-                      src={`http://localhost:5000${category.coverImage}`}
+                      src={
+                        category.coverImage?.startsWith("http")
+                          ? category.coverImage
+                          : `${import.meta.env.VITE_API_URL?.replace("/api", "") || "http://localhost:5000"}${category.coverImage}`
+                      }
                       alt={category.name}
                       loading="lazy"
                     />

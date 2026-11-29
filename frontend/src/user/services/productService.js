@@ -1,19 +1,16 @@
-import axios from "axios";
-
-const API_URL = "http://localhost:5000/api/user/products";
+import api from "./api";
 
 export const getProducts = async () => {
-  const response = await axios.get(API_URL);
-
+  const response = await api.get("/user/products");
   return response.data;
 };
 
 export const getProduct = async (id) => {
-  const response = await axios.get(`${API_URL}/${id}`);
-
+  const response = await api.get(`/user/products/${id}`);
   return response.data;
 };
+
 export const getBestsellers = async () => {
-  const response = await axios.get(`${API_URL}/bestsellers`);
+  const response = await api.get("/user/products/bestsellers");
   return response.data;
 };
