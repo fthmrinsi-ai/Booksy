@@ -1,14 +1,22 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Heart, ChevronDown } from "lucide-react";
-import axios from "axios";
-
+import api from "../../services/api";
 import HomeNavbar from "../../components/HomeNavbar/HomeNavbar";
 import Footer from "../../components/Footer/Footer";
 import { getBestsellers } from "../../services/productService";
 import bestsellersBanner from "../../../assets/books/bestsellers-banner.jpg";
 import "./Books.css";
+const API_ORIGIN = (
+  import.meta.env.VITE_API_URL || "http://localhost:5000/api"
+).replace(/\/api\/?$/, "");
 
+const getImageUrl = (path) => {
+  if (!path) return "";
+  if (path.startsWith("http")) return path;
+
+  return `${API_ORIGIN}${path.startsWith("/") ? "" : "/"}${path}`;
+};
 const Bestsellers = () => {
   const navigate = useNavigate();
 
@@ -57,12 +65,9 @@ const Bestsellers = () => {
           reviews: Number(product.totalReviews ?? product.ratingCount ?? 0),
           soldCount: Number(product.soldCount || 0),
           description: product.description || "",
-          image: product.images?.[0]
-            ? `http://localhost:5000${product.images[0]}`
-            : "",
-          images:
-            product.images?.map((image) => `http://localhost:5000${image}`) ||
-            [],
+          image: getImageUrl(product.images?.[0]),
+
+          images: product.images?.map(getImageUrl) || [],
           stock: Number(product.stockQuantity ?? 0),
           isAvailable:
             product.isActive !== false &&
@@ -88,14 +93,10 @@ const Bestsellers = () => {
 
     loadBooks();
   }, []);
-
-  // LOAD CATEGORIES
   useEffect(() => {
     const loadCategories = async () => {
       try {
-        const response = await axios.get(
-          "http://localhost:5000/api/user/categories",
-        );
+        const response = await api.get("/user/categories");
 
         if (response.data.success) {
           setCategories(response.data.categories || []);
@@ -107,7 +108,6 @@ const Bestsellers = () => {
 
     loadCategories();
   }, []);
-
   // OPEN BOOK DETAILS
   const openBookDetails = (book) => {
     navigate(`/books/${book.id}`);
