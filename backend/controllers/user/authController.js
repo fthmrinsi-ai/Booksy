@@ -15,8 +15,11 @@ const signup = async (req, res) => {
         message: "All fields are required",
       });
     }
+    const normalizedEmail = email.trim().toLowerCase();
 
-    const existingUser = await User.findOne({ email });
+    const existingUser = await User.findOne({
+      email: normalizedEmail,
+    });
 
     if (existingUser) {
       return res.status(409).json({
@@ -36,7 +39,7 @@ const signup = async (req, res) => {
     // Create user
     const user = await User.create({
       name,
-      email,
+      email: normalizedEmail,
       password: hashedPassword,
       referralId: referralId || null,
 
