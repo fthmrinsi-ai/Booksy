@@ -13,10 +13,6 @@ import "./ProductForm.css";
 const AddProduct = () => {
   const navigate = useNavigate();
 
-  // =========================
-  // FORM DATA
-  // =========================
-
   const [formData, setFormData] = useState({
     title: "",
     author: "",
@@ -54,19 +50,9 @@ const AddProduct = () => {
   }, []);
 
   const [cropImage, setCropImage] = useState(null);
-
   const [croppedImages, setCroppedImages] = useState([]);
-
-  // =========================
-  // STATUS
-  // =========================
-
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-
-  // =========================
-  // INPUT CHANGE
-  // =========================
 
   const handleChange = (e) => {
     setFormData({
@@ -75,27 +61,20 @@ const AddProduct = () => {
     });
   };
 
-  // =========================
-  // SELECT ONE IMAGE
-  // =========================
-
   const handleImageSelect = (e) => {
     const file = e.target.files?.[0];
 
-    // Allow selecting the same file again later
     e.target.value = "";
 
     if (!file) {
       return;
     }
 
-    // Maximum 20 MB
     if (file.size > 20 * 1024 * 1024) {
       setError("Image size must be less than 20MB.");
       return;
     }
 
-    // Maximum 10 images
     if (croppedImages.length >= 10) {
       setError("Maximum 10 images are allowed.");
       return;
@@ -110,10 +89,6 @@ const AddProduct = () => {
     });
   };
 
-  // =========================
-  // AFTER CROPPING IMAGE
-  // =========================
-
   const handleCropComplete = async (croppedAreaPixels) => {
     if (!croppedAreaPixels || !cropImage) {
       return;
@@ -124,8 +99,6 @@ const AddProduct = () => {
 
       const previewUrl = URL.createObjectURL(file);
 
-      // ADD the new image
-      // Do NOT replace previous images
       setCroppedImages((previous) => [
         ...previous,
         {
@@ -148,10 +121,6 @@ const AddProduct = () => {
     }
   };
 
-  // =========================
-  // CANCEL CROPPING
-  // =========================
-
   const handleCropCancel = () => {
     if (cropImage?.url) {
       URL.revokeObjectURL(cropImage.url);
@@ -159,10 +128,6 @@ const AddProduct = () => {
 
     setCropImage(null);
   };
-
-  // =========================
-  // REMOVE CROPPED IMAGE
-  // =========================
 
   const handleRemoveImage = (index) => {
     setCroppedImages((previous) => {
@@ -178,16 +143,12 @@ const AddProduct = () => {
     setError("");
   };
 
-  // =========================
-  // SUBMIT
-  // =========================
-
   const handleSubmit = async (e) => {
     e.preventDefault();
 
     setError("");
 
-    // Minimum 3 images
+    /
     if (croppedImages.length < 3) {
       setError("Please add at least 3 images.");
       return;
@@ -198,12 +159,10 @@ const AddProduct = () => {
 
       const data = new FormData();
 
-      // Add normal form fields
       Object.entries(formData).forEach(([key, value]) => {
         data.append(key, value);
       });
 
-      // Add cropped images
       croppedImages.forEach((image) => {
         data.append("images", image.file);
       });
@@ -222,9 +181,7 @@ const AddProduct = () => {
     }
   };
 
-  // =========================
-  // PAGE
-  // =========================
+  
 
   return (
     <div className="admin-layout">
@@ -234,7 +191,7 @@ const AddProduct = () => {
         <AdminNavbar />
 
         <div className="product-page">
-          {/* HEADER */}
+        
 
           <div className="product-page-header">
             <div>
@@ -252,14 +209,10 @@ const AddProduct = () => {
             </button>
           </div>
 
-          {/* ERROR */}
-
           {error && <div className="product-error">{error}</div>}
 
           <form className="product-form" onSubmit={handleSubmit}>
-            {/* =========================
-                BASIC INFO
-            ========================= */}
+            
 
             <section className="product-card">
               <h2>Basic Info</h2>
@@ -316,9 +269,7 @@ const AddProduct = () => {
               </select>
             </section>
 
-            {/* =========================
-                DESCRIPTION
-            ========================= */}
+       
 
             <section className="product-card">
               <h2>Description</h2>
@@ -335,15 +286,11 @@ const AddProduct = () => {
               />
             </section>
 
-            {/* =========================
-                MEDIA
-            ========================= */}
-
+           
             <section className="product-card">
               <h2>Media</h2>
 
-              {/* CROPPED IMAGE PREVIEWS */}
-
+             
               {croppedImages.length > 0 && (
                 <div className="cropped-images">
                   {croppedImages.map((image, index) => (
@@ -353,7 +300,7 @@ const AddProduct = () => {
                         alt={`Product ${index + 1}`}
                       />
 
-                      {/* HOVER OVERLAY */}
+                    
 
                       <div className="image-remove-overlay">
                         <button
@@ -369,8 +316,7 @@ const AddProduct = () => {
                 </div>
               )}
 
-              {/* UPLOAD ONE IMAGE */}
-
+              
               {croppedImages.length < 10 && (
                 <label className="upload-box">
                   <input
@@ -394,10 +340,7 @@ const AddProduct = () => {
               </p>
             </section>
 
-            {/* =========================
-                PRICING
-            ========================= */}
-
+           
             <section className="product-card">
               <h2>Pricing & Inventory</h2>
 
@@ -435,10 +378,7 @@ const AddProduct = () => {
               />
             </section>
 
-            {/* =========================
-                ADDITIONAL DETAILS
-            ========================= */}
-
+          
             <section className="product-card">
               <h2>Additional Details</h2>
 
@@ -493,9 +433,6 @@ const AddProduct = () => {
               />
             </section>
 
-            {/* =========================
-                BUTTONS
-            ========================= */}
 
             <div className="product-submit-row">
               <button
@@ -514,10 +451,7 @@ const AddProduct = () => {
         </div>
       </div>
 
-      {/* =========================
-          IMAGE CROPPER
-      ========================= */}
-
+    
       {cropImage && (
         <ImageCropper
           image={cropImage.url}

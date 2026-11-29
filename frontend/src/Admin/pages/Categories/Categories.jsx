@@ -175,7 +175,7 @@ const Categories = () => {
                           <div className="category-icon">
                             {category.coverImage ? (
                               <img
-                                src={`http://localhost:5000${category.coverImage}`}
+                                src={category.coverImage}
                                 alt={category.name}
                               />
                             ) : (

@@ -1,11 +1,8 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-
 import AdminNavbar from "../../components/AdminNavbar/AdminNavbar";
 import Sidebar from "../../components/Sidebar/Sidebar";
-
 import { getCategory, updateCategory } from "../../services/categoryService";
-
 import "./CategoryForm.css";
 
 const EditCategory = () => {
@@ -18,16 +15,11 @@ const EditCategory = () => {
     isActive: true,
   });
 
-  // Existing category strip image
   const [categoryImage, setCategoryImage] = useState(null);
   const [previewImage, setPreviewImage] = useState("");
-
-  // Category hero image
   const [heroImage, setHeroImage] = useState(null);
   const [heroPreviewImage, setHeroPreviewImage] = useState("");
-
   const [productCount, setProductCount] = useState(0);
-
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -49,16 +41,14 @@ const EditCategory = () => {
 
         setProductCount(category.productCount || 0);
 
-        // Show existing category strip image
         if (category.coverImage) {
-          setPreviewImage(`http://localhost:5000${category.coverImage}`);
+          setPreviewImage(category.coverImage);
         } else {
           setPreviewImage("");
         }
 
-        // Show existing category hero image
         if (category.heroImage) {
-          setHeroPreviewImage(`http://localhost:5000${category.heroImage}`);
+          setHeroPreviewImage(category.heroImage);
         } else {
           setHeroPreviewImage("");
         }
@@ -82,8 +72,6 @@ const EditCategory = () => {
       [name]: type === "checkbox" ? checked : value,
     }));
   };
-
-  // CATEGORY IMAGE / COVER IMAGE
   const handleImageChange = (e) => {
     const file = e.target.files[0];
 
@@ -108,7 +96,6 @@ const EditCategory = () => {
     setPreviewImage(imageUrl);
   };
 
-  // CATEGORY HERO IMAGE
   const handleHeroImageChange = (e) => {
     const file = e.target.files[0];
 
@@ -151,12 +138,10 @@ const EditCategory = () => {
       data.append("description", formData.description.trim());
       data.append("isActive", formData.isActive);
 
-      // Only send new category strip image if selected
       if (categoryImage) {
         data.append("categoryImage", categoryImage);
       }
 
-      // Only send new hero image if selected
       if (heroImage) {
         data.append("heroImage", heroImage);
       }

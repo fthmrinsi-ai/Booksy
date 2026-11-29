@@ -3,13 +3,11 @@ import AdminNavbar from "../../components/AdminNavbar/AdminNavbar";
 import Sidebar from "../../components/Sidebar/Sidebar";
 import { getInventory, updateStock } from "../../services/inventoryService";
 import "./Inventory.css";
-
 import * as XLSX from "xlsx";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 
 const ITEMS_PER_PAGE = 10;
-
 const Inventory = () => {
   const [products, setProducts] = useState([]);
 
@@ -21,32 +19,20 @@ const Inventory = () => {
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-
-  // Filters
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("All Status");
   const [categoryFilter, setCategoryFilter] = useState("All Categories");
   const [sortBy, setSortBy] = useState("name");
-
-  // Export
   const [showExportMenu, setShowExportMenu] = useState(false);
-
-  // Pagination
   const [currentPage, setCurrentPage] = useState(1);
-
-  // Selected product
   const [selectedProduct, setSelectedProduct] = useState(null);
-
-  // Stock adjustment
   const [adjustmentType, setAdjustmentType] = useState("add");
   const [quantity, setQuantity] = useState(1);
   const [reason, setReason] = useState("Restock");
   const [notes, setNotes] = useState("");
-
   const [updating, setUpdating] = useState(false);
   const [successMessage, setSuccessMessage] = useState("");
 
-  // LOAD INVENTORY
   const loadInventory = async () => {
     try {
       setLoading(true);
@@ -75,7 +61,6 @@ const Inventory = () => {
     loadInventory();
   }, []);
 
-  // CATEGORIES
   const categories = useMemo(() => {
     const categoryNames = products
       .map((product) => product.category)
@@ -84,7 +69,6 @@ const Inventory = () => {
     return ["All Categories", ...new Set(categoryNames)];
   }, [products]);
 
-  // FILTER AND SORT PRODUCTS
   const filteredProducts = useMemo(() => {
     let result = [...products];
 
@@ -137,7 +121,6 @@ const Inventory = () => {
     return result;
   }, [products, search, statusFilter, categoryFilter, sortBy]);
 
-  // PAGINATION
   const totalPages = Math.ceil(filteredProducts.length / ITEMS_PER_PAGE);
 
   const paginatedProducts = filteredProducts.slice(
@@ -149,7 +132,6 @@ const Inventory = () => {
     setCurrentPage(1);
   }, [search, statusFilter, categoryFilter, sortBy]);
 
-  // STOCK STATUS
   const getStockStatus = (stock) => {
     const value = Number(stock) || 0;
 
@@ -173,7 +155,6 @@ const Inventory = () => {
     };
   };
 
-  // SELECT PRODUCT
   const handleSelectProduct = (product) => {
     setSelectedProduct(product);
     setAdjustmentType("add");
@@ -184,7 +165,6 @@ const Inventory = () => {
     setSuccessMessage("");
   };
 
-  // UPDATE STOCK
   const handleStockUpdate = async () => {
     if (!selectedProduct) {
       setError("Please select a product.");
@@ -245,17 +225,14 @@ const Inventory = () => {
       setUpdating(false);
     }
   };
-
-  // PRODUCT IMAGE
   const getProductImage = (product) => {
     if (!product?.images?.length) {
       return "";
     }
 
-    return `http://localhost:5000${product.images[0]}`;
+    return product.images[0];
   };
 
-  // EXPORT DATA
   const getExportData = () => {
     return filteredProducts.map((product) => {
       const stock = Number(product.stockQuantity) || 0;
@@ -270,7 +247,6 @@ const Inventory = () => {
     });
   };
 
-  // EXPORT INVENTORY
   const handleExport = (format) => {
     const data = getExportData();
 

@@ -1,32 +1,25 @@
-const nodemailer = require("nodemailer");
-const dns = require("node:dns");
+const { Resend } = require("resend");
 
-// Prefer IPv4 connections on Render
-dns.setDefaultResultOrder("ipv4first");
-
-const transporter = nodemailer.createTransport({
-  host: "smtp.gmail.com",
-  port: 465,
-  secure: true,
-  auth: {
-    user: process.env.EMAIL_USER,
-    pass: process.env.EMAIL_PASS,
-  },
-});
+const resend = new Resend(process.env.RESEND_API_KEY);
 
 const sendEmail = async (to, subject, html) => {
   try {
     console.log("Sending email to:", to);
 
-    const info = await transporter.sendMail({
-      from: `"Booksy" <${process.env.EMAIL_USER}>`,
-      to,
+    const { data, error } = await resend.emails.send({
+      from: "Booksy <onboarding@resend.dev>",
+      to: [to],
       subject,
       html,
     });
 
-    console.log("Email sent successfully:", info.messageId);
-    return info;
+    if (error) {
+      console.error("RESEND ERROR:", error);
+      throw new Error(error.message);
+    }
+
+    console.log("Email sent successfully:", data.id);
+    return data;
   } catch (error) {
     console.error("EMAIL ERROR:", error);
     throw error;

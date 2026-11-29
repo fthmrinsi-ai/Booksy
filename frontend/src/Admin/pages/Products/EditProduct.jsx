@@ -1,27 +1,20 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-
 import AdminNavbar from "../../components/AdminNavbar/AdminNavbar";
 import Sidebar from "../../components/Sidebar/Sidebar";
-
 import ImageCropper from "../../components/ImageCropper/ImageCropper";
 import { getCroppedImg } from "../../utils/cropImage";
-
 import { getProduct, updateProduct } from "../../services/productService";
-
 import "./ProductForm.css";
 
 const EditProduct = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-
   const [error, setError] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
 
-  // Product fields
   const [formData, setFormData] = useState({
     title: "",
     author: "",
@@ -38,18 +31,9 @@ const EditProduct = () => {
     edition: "",
   });
 
-  // Existing images from database
   const [existingImages, setExistingImages] = useState([]);
-
-  // Newly cropped images
   const [croppedImages, setCroppedImages] = useState([]);
-
-  // Current image being cropped
   const [cropImage, setCropImage] = useState(null);
-
-  // ========================================
-  // LOAD PRODUCT
-  // ========================================
 
   useEffect(() => {
     const loadProduct = async () => {
@@ -97,10 +81,6 @@ const EditProduct = () => {
     loadProduct();
   }, [id]);
 
-  // ========================================
-  // INPUT CHANGE
-  // ========================================
-
   const handleChange = (e) => {
     const { name, value } = e.target;
 
@@ -110,14 +90,9 @@ const EditProduct = () => {
     }));
   };
 
-  // ========================================
-  // SELECT NEW IMAGE
-  // ========================================
-
   const handleImageSelect = (e) => {
     const file = e.target.files?.[0];
 
-    // Allows selecting the same file again
     e.target.value = "";
 
     if (!file) return;
@@ -142,10 +117,6 @@ const EditProduct = () => {
       url: imageUrl,
     });
   };
-
-  // ========================================
-  // CROP COMPLETE
-  // ========================================
 
   const handleCropComplete = async (croppedAreaPixels) => {
     if (!croppedAreaPixels || !cropImage) {
@@ -175,10 +146,6 @@ const EditProduct = () => {
     }
   };
 
-  // ========================================
-  // CANCEL CROP
-  // ========================================
-
   const handleCancelCrop = () => {
     if (cropImage?.url) {
       URL.revokeObjectURL(cropImage.url);
@@ -187,10 +154,6 @@ const EditProduct = () => {
     setCropImage(null);
   };
 
-  // ========================================
-  // REMOVE EXISTING IMAGE
-  // ========================================
-
   const handleRemoveExistingImage = (index) => {
     setExistingImages((previous) =>
       previous.filter((_, imageIndex) => imageIndex !== index),
@@ -198,10 +161,6 @@ const EditProduct = () => {
 
     setError("");
   };
-
-  // ========================================
-  // REMOVE NEW IMAGE
-  // ========================================
 
   const handleRemoveCroppedImage = (index) => {
     setCroppedImages((previous) => {
@@ -217,15 +176,7 @@ const EditProduct = () => {
     setError("");
   };
 
-  // ========================================
-  // TOTAL IMAGE COUNT
-  // ========================================
-
   const totalImages = existingImages.length + croppedImages.length;
-
-  // ========================================
-  // SAVE PRODUCT
-  // ========================================
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -233,7 +184,6 @@ const EditProduct = () => {
     setError("");
     setSuccessMessage("");
 
-    // Minimum 3 images
     if (totalImages < 3) {
       setError("A minimum of 3 images are required.");
 
@@ -245,15 +195,12 @@ const EditProduct = () => {
 
       const data = new FormData();
 
-      // Product fields
       Object.entries(formData).forEach(([key, value]) => {
         data.append(key, value);
       });
 
-      // Remaining existing images
       data.append("existingImages", JSON.stringify(existingImages));
 
-      // New cropped images
       croppedImages.forEach((image) => {
         data.append("images", image.file);
       });
@@ -262,7 +209,6 @@ const EditProduct = () => {
 
       setSuccessMessage(response.message || "Product updated successfully.");
 
-      // Navigate after successful update
       setTimeout(() => {
         navigate("/admin/products", {
           replace: true,
@@ -276,10 +222,6 @@ const EditProduct = () => {
       setSaving(false);
     }
   };
-
-  // ========================================
-  // LOADING
-  // ========================================
 
   if (loading) {
     return (
@@ -320,10 +262,8 @@ const EditProduct = () => {
             </button>
           </div>
 
-          {/* ERROR */}
           {error && <div className="product-error">{error}</div>}
 
-          {/* SUCCESS */}
           {successMessage && (
             <div
               className="product-error"
@@ -338,7 +278,6 @@ const EditProduct = () => {
           )}
 
           <form className="product-form" onSubmit={handleSubmit}>
-            {/* BASIC INFO */}
             <section className="product-card">
               <h2>Basic Info</h2>
 
@@ -413,8 +352,6 @@ const EditProduct = () => {
             <section className="product-card">
               <h2>Media</h2>
 
-              {/* EXISTING IMAGES */}
-
               {existingImages.length > 0 && (
                 <div className="existing-images">
                   {existingImages.map((image, index) => (
@@ -422,10 +359,7 @@ const EditProduct = () => {
                       className="existing-image-item"
                       key={`${image}-${index}`}
                     >
-                      <img
-                        src={`http://localhost:5000${image}`}
-                        alt={`Product ${index + 1}`}
-                      />
+                      <img src={image} alt={`Product ${index + 1}`} />
 
                       <div className="image-remove-overlay">
                         <button
@@ -441,8 +375,6 @@ const EditProduct = () => {
                   ))}
                 </div>
               )}
-
-              {/* NEW CROPPED IMAGES */}
 
               {croppedImages.length > 0 && (
                 <div className="cropped-images">
