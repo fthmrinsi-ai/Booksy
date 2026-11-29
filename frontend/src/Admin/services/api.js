@@ -16,7 +16,6 @@ api.interceptors.response.use(
     const message = error.response?.data?.message;
     const requestUrl = error.config?.url || "";
 
-    //
     if (
       status === 401 &&
       requestUrl.includes("/admin/") &&
@@ -51,5 +50,24 @@ api.interceptors.response.use(
     return Promise.reject(error);
   },
 );
+// Automatically attach admin token to admin API requests
+api.interceptors.request.use(
+  (config) => {
+    const requestUrl = config.url || "";
 
+    if (
+      requestUrl.includes("/admin/") &&
+      !requestUrl.includes("/admin/auth/login")
+    ) {
+      const token = localStorage.getItem("adminToken");
+
+      if (token) {
+        config.headers.Authorization = `Bearer ${token}`;
+      }
+    }
+
+    return config;
+  },
+  (error) => Promise.reject(error),
+);
 export default api;
