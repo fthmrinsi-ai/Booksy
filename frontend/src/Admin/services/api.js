@@ -8,25 +8,19 @@ const api = axios.create({
   },
 });
 
-// Attach admin token
+// Attach admin token to admin API requests
 api.interceptors.request.use(
   (config) => {
-    const requestUrl = config.url || "";
+    const url = config.url || "";
 
-    if (
-      requestUrl.includes("/admin/") &&
-      !requestUrl.includes("/admin/auth/login")
-    ) {
+    if (url.includes("/admin/") && !url.includes("/admin/auth/login")) {
       const token = localStorage.getItem("adminToken");
-
-      console.log("ADMIN API REQUEST:", {
-        url: requestUrl,
-        tokenExists: !!token,
-      });
 
       if (token) {
         config.headers = config.headers || {};
-        config.headers.Authorization = `Bearer ${token}`;
+        config.headers.set
+          ? config.headers.set("Authorization", `Bearer ${token}`)
+          : (config.headers.Authorization = `Bearer ${token}`);
       }
     }
 
@@ -35,7 +29,7 @@ api.interceptors.request.use(
   (error) => Promise.reject(error),
 );
 
-// Handle responses
+// Handle expired user and admin sessions
 api.interceptors.response.use(
   (response) => response,
   (error) => {
@@ -43,19 +37,11 @@ api.interceptors.response.use(
     const message = error.response?.data?.message;
     const requestUrl = error.config?.url || "";
 
-    console.error("API ERROR DEBUG:", {
-      url: requestUrl,
-      status,
-      message,
-    });
-
     if (
       status === 401 &&
       requestUrl.includes("/admin/") &&
       !requestUrl.includes("/admin/auth/login")
     ) {
-      console.error("ADMIN LOGOUT TRIGGERED BY:", requestUrl);
-
       localStorage.removeItem("adminToken");
       localStorage.removeItem("admin");
 
