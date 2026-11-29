@@ -97,14 +97,7 @@ const ProductDetails = () => {
             {/* IMAGE */}
 
             <div className="details-image-card">
-              <img
-                src={
-                  product.images?.[0]
-                    ? `http://localhost:5000${product.images[0]}`
-                    : ""
-                }
-                alt={product.title}
-              />
+              <img src={product.images?.[0] || ""} alt={product.title} />
             </div>
 
             {/* INFORMATION */}

@@ -220,15 +220,13 @@ const Products = () => {
       className: "in-stock",
     };
   };
-
   const getProductImage = (product) => {
     if (!product.images || product.images.length === 0) {
       return "";
     }
 
-    return `http://localhost:5000${product.images[0]}`;
+    return product.images[0];
   };
-
   const getExportData = () => {
     return filteredProducts.map((product) => ({
       "Book Title": product.title || "",

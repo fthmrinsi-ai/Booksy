@@ -1008,3 +1008,15 @@
     gap: 6px;
   }
 }
+
+/* Center Google Login button */
+.google-login-wrapper {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.google-login-wrapper > div {
+  max-width: 100%;
+}
