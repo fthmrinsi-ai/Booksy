@@ -14,12 +14,16 @@ const protectAdmin = async (req, res, next) => {
 
     const token = authHeader.split(" ")[1];
 
-    const decoded = jwt.verify(
-      token,
-      process.env.JWT_SECRET
-    );
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
     const admin = await Admin.findById(decoded.id);
+    console.log("ADMIN TOKEN DEBUG:", {
+      decodedId: decoded.id,
+      decodedRole: decoded.role,
+      tokenVersionInJWT: decoded.tokenVersion,
+      tokenVersionInDB: admin?.tokenVersion,
+      adminFound: !!admin,
+    });
 
     if (!admin) {
       return res.status(401).json({
