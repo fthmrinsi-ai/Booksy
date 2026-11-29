@@ -1,70 +1,38 @@
-import axios from "axios";
+import api from "./api";
 
-const API_URL = `${
-  import.meta.env.VITE_API_URL || "http://localhost:5000/api"
-}/admin/categories`;
-
+// GET CATEGORIES
 export const getCategories = async ({
   page = 1,
   limit = 5,
   search = "",
 } = {}) => {
-  const token = localStorage.getItem("adminToken");
-
-  const response = await axios.get(API_URL, {
+  const response = await api.get("/admin/categories", {
     params: { page, limit, search },
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
   });
 
   return response.data;
 };
 
+// GET SINGLE CATEGORY
 export const getCategory = async (id) => {
-  const token = localStorage.getItem("adminToken");
-
-  const response = await axios.get(`${API_URL}/${id}`, {
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
-  });
-
+  const response = await api.get(`/admin/categories/${id}`);
   return response.data;
 };
 
+// CREATE CATEGORY
 export const createCategory = async (categoryData) => {
-  const token = localStorage.getItem("adminToken");
-
-  const response = await axios.post(API_URL, categoryData, {
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
-  });
-
+  const response = await api.post("/admin/categories", categoryData);
   return response.data;
 };
 
+// UPDATE CATEGORY
 export const updateCategory = async (id, categoryData) => {
-  const token = localStorage.getItem("adminToken");
-
-  const response = await axios.put(`${API_URL}/${id}`, categoryData, {
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
-  });
-
+  const response = await api.put(`/admin/categories/${id}`, categoryData);
   return response.data;
 };
 
+// DELETE CATEGORY
 export const deleteCategory = async (id) => {
-  const token = localStorage.getItem("adminToken");
-
-  const response = await axios.delete(`${API_URL}/${id}`, {
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
-  });
-
+  const response = await api.delete(`/admin/categories/${id}`);
   return response.data;
 };

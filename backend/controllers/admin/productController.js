@@ -1,17 +1,6 @@
 const Product = require("../../models/Product");
 const sharp = require("sharp");
-const fs = require("fs");
-const path = require("path");
-
-// Upload folder
-const uploadDir = path.join(__dirname, "../../uploads/products");
-
-if (!fs.existsSync(uploadDir)) {
-  fs.mkdirSync(uploadDir, { recursive: true });
-}
-
-// CREATE PRODUCT
-
+const uploadToCloudinary = require("../../utils/uploadToCloudinary");
 const createProduct = async (req, res) => {
   try {
     const {
@@ -67,13 +56,10 @@ const createProduct = async (req, res) => {
     }
 
     const imagePaths = [];
+    const imagePaths = [];
 
-    // Process images
     for (const file of req.files) {
-      const fileName = `${Date.now()}-${Math.round(Math.random() * 1e9)}.webp`;
-
-      const outputPath = path.join(uploadDir, fileName);
-      await sharp(file.buffer)
+      const processedImage = await sharp(file.buffer)
         .resize(800, 1100, {
           fit: "contain",
           background: {
@@ -84,10 +70,12 @@ const createProduct = async (req, res) => {
           },
         })
         .webp({ quality: 85 })
-        .toFile(outputPath);
-      imagePaths.push(`/uploads/products/${fileName}`);
-    }
+        .toBuffer();
 
+      const imageUrl = await uploadToCloudinary(processedImage, "products");
+
+      imagePaths.push(imageUrl);
+    }
     // Create new product
     const product = await Product.create({
       title,
@@ -264,16 +252,12 @@ const updateProduct = async (req, res) => {
 
     // NEW IMAGES
     const newImagePaths = [];
+    // NEW IMAGES
+    const newImagePaths = [];
 
     if (req.files && req.files.length > 0) {
       for (const file of req.files) {
-        const fileName = `${Date.now()}-${Math.round(
-          Math.random() * 1e9,
-        )}.webp`;
-
-        const outputPath = path.join(uploadDir, fileName);
-
-        await sharp(file.buffer)
+        const processedImage = await sharp(file.buffer)
           .resize(800, 1100, {
             fit: "contain",
             background: {
@@ -283,12 +267,12 @@ const updateProduct = async (req, res) => {
               alpha: 1,
             },
           })
-          .webp({
-            quality: 85,
-          })
-          .toFile(outputPath);
+          .webp({ quality: 85 })
+          .toBuffer();
 
-        newImagePaths.push(`/uploads/products/${fileName}`);
+        const imageUrl = await uploadToCloudinary(processedImage, "products");
+
+        newImagePaths.push(imageUrl);
       }
     }
     const finalImages = [...remainingImages, ...newImagePaths];

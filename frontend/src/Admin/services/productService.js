@@ -1,59 +1,39 @@
-import axios from "axios";
-
-const API_URL = `${
-  import.meta.env.VITE_API_URL || "http://localhost:5000/api"
-}/admin/products`;
-
-const getConfig = () => {
-  const token = localStorage.getItem("adminToken");
-
-  return {
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
-  };
-};
+import api from "./api";
 
 // GET PRODUCTS
 export const getProducts = async () => {
-  const response = await axios.get(API_URL, getConfig());
+  const response = await api.get("/admin/products");
   return response.data;
 };
 
 // GET SINGLE PRODUCT
 export const getProduct = async (id) => {
-  const response = await axios.get(`${API_URL}/${id}`, getConfig());
+  const response = await api.get(`/admin/products/${id}`);
   return response.data;
 };
 
 // CREATE PRODUCT
 export const createProduct = async (formData) => {
-  const token = localStorage.getItem("adminToken");
-
-  const response = await axios.post(API_URL, formData, {
+  const response = await api.post("/admin/products", formData, {
     headers: {
-      Authorization: `Bearer ${token}`,
+      "Content-Type": "multipart/form-data",
     },
   });
-
   return response.data;
 };
 
 // UPDATE PRODUCT
 export const updateProduct = async (id, formData) => {
-  const token = localStorage.getItem("adminToken");
-
-  const response = await axios.put(`${API_URL}/${id}`, formData, {
+  const response = await api.put(`/admin/products/${id}`, formData, {
     headers: {
-      Authorization: `Bearer ${token}`,
+      "Content-Type": "multipart/form-data",
     },
   });
-
   return response.data;
 };
 
 // SOFT DELETE
 export const deleteProduct = async (id) => {
-  const response = await axios.delete(`${API_URL}/${id}`, getConfig());
+  const response = await api.delete(`/admin/products/${id}`);
   return response.data;
 };
