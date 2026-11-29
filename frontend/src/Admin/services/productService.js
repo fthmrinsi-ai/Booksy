@@ -1,8 +1,23 @@
 import api from "./api";
 
 // GET PRODUCTS
-export const getProducts = async () => {
+/*export const getProducts = async () => {
   const response = await api.get("/admin/products");
+  return response.data;
+};*/ export const getProducts = async () => {
+  const token = localStorage.getItem("adminToken");
+
+  console.log("PRODUCTS TOKEN CHECK:", {
+    tokenExists: !!token,
+    tokenLength: token?.length,
+  });
+
+  const response = await api.get("/admin/products", {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
   return response.data;
 };
 
