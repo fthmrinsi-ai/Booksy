@@ -234,6 +234,7 @@ const Home = () => {
   };
 
   const slide = heroSlides[activeSlide];
+
   const renderBookCard = (book, index, isOffer = false) => {
     const id = getId(book);
     const discount = Number(book.discount || 0);
@@ -259,7 +260,9 @@ const Home = () => {
           {outOfStock && (
             <span className="home-out-of-stock-badge">OUT OF STOCK</span>
           )}
-
+          {!isOffer && (
+            <span className="home-bestseller-badge">BESTSELLER</span>
+          )}
           {isOffer && discount > 0 && (
             <span className="home-discount-badge">{discount}% OFF</span>
           )}

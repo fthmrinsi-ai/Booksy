@@ -40,7 +40,6 @@ const Offers = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const BOOKS_PER_PAGE = 15;
 
-  // LOAD PRODUCTS
   useEffect(() => {
     const loadBooks = async () => {
       try {
@@ -110,12 +109,11 @@ const Offers = () => {
 
     loadCategories();
   }, []);
-  // OPEN BOOK DETAILS
+
   const openBookDetails = (book) => {
     navigate(`/books/${book.id}`);
   };
 
-  // ADD TO CART
   const handleAddToCart = (book) => {
     if (book.isAvailable === false || book.stock <= 0) return;
 
@@ -145,7 +143,6 @@ const Offers = () => {
     setAddedToCart(true);
   };
 
-  // WISHLIST
   const handleWishlist = (book) => {
     const currentWishlist = JSON.parse(localStorage.getItem("wishlist")) || [];
     const alreadyAdded = currentWishlist.some((item) => item.id === book.id);
@@ -158,7 +155,6 @@ const Offers = () => {
     setWishlist(updatedWishlist);
   };
 
-  // FILTER AND SORT OFFER BOOKS
   const filteredBooks = books
     .filter(
       (book) =>
@@ -202,7 +198,6 @@ const Offers = () => {
       return 0;
     });
 
-  // PAGINATION
   const totalPages = Math.ceil(filteredBooks.length / BOOKS_PER_PAGE);
   const paginatedBooks = filteredBooks.slice(
     (currentPage - 1) * BOOKS_PER_PAGE,
@@ -444,13 +439,15 @@ const Offers = () => {
                                 }
                               />
                             </button>
-
                             {isOutOfStock && (
                               <span className="out-of-stock-badge">
                                 OUT OF STOCK
                               </span>
                             )}
 
+                            <span className="offer-badge">
+                              {book.discount}% OFF
+                            </span>
                             <img
                               src={book.image}
                               alt={book.title}
@@ -483,12 +480,15 @@ const Offers = () => {
                                 {book.rating > 0 ? book.rating : "No rating"}
                               </small>
                             </div>
+                            <div className="book-price offer-book-price">
+                              <span className="discounted-price">
+                                ₹{discountedPrice.toFixed(2)}
+                              </span>
 
-                            <div className="book-price">
-                              ₹{discountedPrice.toFixed(2)}
-                              <span className="old-price">₹{book.price}</span>
+                              <span className="old-price">
+                                ₹{book.price.toFixed(2)}
+                              </span>
                             </div>
-
                             <button
                               type="button"
                               className={`quick-view-button ${

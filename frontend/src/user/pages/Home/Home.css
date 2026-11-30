@@ -982,3 +982,16 @@
     margin: 20px -10px;
   }
 }
+.home-bestseller-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 2;
+  background: #003b2f;
+  color: #f0d9a5;
+  padding: 7px 12px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+}

@@ -108,12 +108,11 @@ const Bestsellers = () => {
 
     loadCategories();
   }, []);
-  // OPEN BOOK DETAILS
+
   const openBookDetails = (book) => {
     navigate(`/books/${book.id}`);
   };
 
-  // ADD TO CART
   const handleAddToCart = (book) => {
     if (!book.isAvailable || book.stock <= 0) return;
 
@@ -145,7 +144,6 @@ const Bestsellers = () => {
     setAddedToCart(true);
   };
 
-  // WISHLIST
   const handleWishlist = (book) => {
     const currentWishlist = JSON.parse(localStorage.getItem("wishlist")) || [];
     const alreadyAdded = currentWishlist.some((item) => item.id === book.id);
@@ -158,7 +156,6 @@ const Bestsellers = () => {
     setWishlist(updatedWishlist);
   };
 
-  // FILTER AND SORT
   const filteredBooks = books
     .filter(
       (book) =>
@@ -202,14 +199,12 @@ const Bestsellers = () => {
       return 0;
     });
 
-  // PAGINATION
   const totalPages = Math.ceil(filteredBooks.length / BOOKS_PER_PAGE);
   const paginatedBooks = filteredBooks.slice(
     (currentPage - 1) * BOOKS_PER_PAGE,
     currentPage * BOOKS_PER_PAGE,
   );
 
-  // Reset to page 1 when filters or search change
   useEffect(() => {
     setCurrentPage(1);
   }, [selectedCategory, priceRange, selectedRating, searchTerm, sortBy]);
@@ -451,7 +446,7 @@ const Bestsellers = () => {
                                 OUT OF STOCK
                               </span>
                             )}
-
+                            <span className="bestseller-badge">BESTSELLER</span>
                             <img
                               src={book.image}
                               alt={book.title}

@@ -955,11 +955,12 @@
     width: 100%;
     justify-content: flex-start;
   }
-
   .books-sort select {
     width: 100%;
+    background: #ffffff;
+    color: #003b2f;
+    border: 1px solid #dce4dd;
   }
-
   /* Filter dropdown sits directly below popularity sort */
   .books-sidebar {
     order: 3;
@@ -1109,4 +1110,54 @@
   background: #929b9e;
   color: #ffffff;
   cursor: not-allowed;
+}
+/* BESTSELLER BADGE */
+.bestseller-badge {
+  position: absolute;
+  top: 12px;
+  left: 10px;
+  z-index: 4;
+  padding: 6px 10px;
+  background: #003b2f;
+  color: #f0d9a5;
+  border-radius: 5px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+}
+/* OFFER BADGE */
+.offer-badge {
+  position: absolute;
+  top: 12px;
+  left: 10px;
+  z-index: 4;
+  padding: 6px 10px;
+  background: #96332d;
+  color: #ffffff;
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+/* OFFER PRICE DISPLAY */
+.offer-book-price {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0;
+}
+
+.discounted-price {
+  color: #003b2f;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.offer-book-price .old-price {
+  color: #888888;
+  font-size: 13px;
+  font-weight: 400;
+  text-decoration: line-through;
 }
