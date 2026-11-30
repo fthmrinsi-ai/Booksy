@@ -20,24 +20,30 @@ import OrderSuccess from "../pages/OrderSuccess/OrderSuccess";
 import Orders from "../pages/Orders/Orders";
 import ReferAndEarn from "../pages/ReferAndEarn/ReferAndEarn";
 import ProtectedRoute from "../components/ProtectedRoute/ProtectedRoute";
+import PublicRoute from "../components/PublicRoute/PublicRoute";
 import AboutUs from "../pages/AboutUs/AboutUs";
 import Offers from "../pages/Books/Offers";
 import OrderDetails from "../pages/Orders/OrderDetails";
 import SavedAddresses from "../pages/Profile/SavedAddresses";
 import PasswordSecurity from "../pages/Profile/PasswordSecurity";
-
 import OurJourney from "../pages/OurJourney/OurJourney";
+
 const UserRoutes = () => {
   return (
     <Routes>
       {/* Public Routes */}
       <Route path="/" element={<Landing />} />
-      <Route path="/login" element={<Login />} />
-      <Route path="/signup" element={<Signup />} />
+
+      <Route element={<PublicRoute />}>
+        <Route path="/login" element={<Login />} />
+        <Route path="/signup" element={<Signup />} />
+      </Route>
+
       <Route path="/verify-email" element={<VerifyEmail />} />
       <Route path="/forgot-password" element={<ForgotPassword />} />
       <Route path="/verify-otp" element={<VerifyOTP />} />
       <Route path="/reset-password" element={<ResetPassword />} />
+
       <Route path="/books" element={<Books />} />
       <Route path="/bestsellers" element={<BestSellers />} />
       <Route path="/offers" element={<Offers />} />
@@ -46,6 +52,7 @@ const UserRoutes = () => {
       <Route path="/wishlist" element={<Wishlist />} />
       <Route path="/about" element={<AboutUs />} />
       <Route path="/our-journey" element={<OurJourney />} />
+
       {/* Protected Routes */}
       <Route element={<ProtectedRoute />}>
         <Route path="/profile" element={<Profile />} />
