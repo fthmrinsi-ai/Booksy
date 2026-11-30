@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import PhoneInput from "react-phone-number-input";
 import { isValidPhoneNumber } from "libphonenumber-js";
 import "react-phone-number-input/style.css";
-import countryRegionData from "country-region-data";
+import { allCountries } from "country-region-data";
 import {
   MapPin,
   Plus,
@@ -44,7 +44,7 @@ const getAddressId = (address) => address._id || address.id;
 
 const getErrorMessage = (error, fallback) =>
   error.response?.data?.message || error.message || fallback;
-const COUNTRIES = countryRegionData
+const COUNTRIES = allCountries
   .map(([name, code]) => ({
     name,
     code,
@@ -52,7 +52,7 @@ const COUNTRIES = countryRegionData
   .sort((a, b) => a.name.localeCompare(b.name));
 
 const getCountryRegions = (countryCode) => {
-  const country = countryRegionData.find((item) => item[1] === countryCode);
+  const country = allCountries.find((item) => item[1] === countryCode);
 
   return country ? country[2] : [];
 };
