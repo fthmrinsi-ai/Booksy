@@ -17,6 +17,10 @@ const protectUser = async (req, res, next) => {
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
     const user = await User.findById(decoded.id);
+    console.log("Connected database:", User.db.name);
+    console.log("User collection:", User.collection.name);
+    console.log("Token user ID:", decoded.id);
+    console.log("User found:", user ? user.email : "NOT FOUND");
 
     if (!user) {
       return res.status(401).json({
