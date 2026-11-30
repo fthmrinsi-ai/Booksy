@@ -18,16 +18,13 @@ const AddCategory = () => {
     isActive: true,
   });
 
-  // Category strip image
   const [categoryImage, setCategoryImage] = useState(null);
   const [previewImage, setPreviewImage] = useState("");
-
-  // Category hero image
   const [heroImage, setHeroImage] = useState(null);
   const [heroPreviewImage, setHeroPreviewImage] = useState("");
-
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState({});
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
@@ -36,9 +33,12 @@ const AddCategory = () => {
       ...previous,
       [name]: type === "checkbox" ? checked : value,
     }));
-  };
 
-  // CATEGORY IMAGE
+    setFieldErrors((previous) => ({
+      ...previous,
+      [name]: "",
+    }));
+  };
   const handleImageChange = (e) => {
     const file = e.target.files[0];
 
@@ -57,13 +57,16 @@ const AddCategory = () => {
     }
 
     setError("");
+    setFieldErrors((previous) => ({
+      ...previous,
+      categoryImage: "",
+    }));
     setCategoryImage(file);
 
     const imageUrl = URL.createObjectURL(file);
     setPreviewImage(imageUrl);
   };
 
-  // CATEGORY HERO IMAGE
   const handleHeroImageChange = (e) => {
     const file = e.target.files[0];
 
@@ -82,17 +85,39 @@ const AddCategory = () => {
     }
 
     setError("");
+    setFieldErrors((previous) => ({
+      ...previous,
+      heroImage: "",
+    }));
     setHeroImage(file);
 
     const imageUrl = URL.createObjectURL(file);
     setHeroPreviewImage(imageUrl);
   };
-
   const handleSubmit = async (e) => {
     e.preventDefault();
 
+    const errors = {};
+
     if (!formData.name.trim()) {
-      setError("Category name is required");
+      errors.name = "Category name is required";
+    }
+
+    if (!formData.description.trim()) {
+      errors.description = "Description is required";
+    }
+
+    if (!categoryImage) {
+      errors.categoryImage = "Category image is required";
+    }
+
+    if (!heroImage) {
+      errors.heroImage = "Category hero image is required";
+    }
+
+    setFieldErrors(errors);
+
+    if (Object.keys(errors).length > 0) {
       return;
     }
 
@@ -107,15 +132,8 @@ const AddCategory = () => {
       data.append("icon", formData.icon);
       data.append("isActive", formData.isActive);
 
-      // Existing category strip image
-      if (categoryImage) {
-        data.append("categoryImage", categoryImage);
-      }
-
-      // New category hero image
-      if (heroImage) {
-        data.append("heroImage", heroImage);
-      }
+      data.append("categoryImage", categoryImage);
+      data.append("heroImage", heroImage);
 
       await createCategory(data);
 
@@ -124,15 +142,11 @@ const AddCategory = () => {
       });
     } catch (error) {
       console.error("Create Category Error:", error);
-      console.log("Status:", error.response?.status);
-      console.log("Response:", error.response?.data);
-
       setError(error.response?.data?.message || "Failed to create category");
     } finally {
       setLoading(false);
     }
   };
-
   return (
     <div className="admin-layout">
       <AdminNavbar />
@@ -162,6 +176,9 @@ const AddCategory = () => {
                 onChange={handleChange}
                 placeholder="Enter category name"
               />
+              {fieldErrors.name && (
+                <small className="field-error">{fieldErrors.name}</small>
+              )}
             </div>
 
             <div className="form-group">
@@ -174,6 +191,9 @@ const AddCategory = () => {
                 placeholder="Enter category description"
                 rows="5"
               />
+              {fieldErrors.description && (
+                <small className="field-error">{fieldErrors.description}</small>
+              )}
             </div>
 
             {/* CATEGORY STRIP IMAGE */}
@@ -185,7 +205,11 @@ const AddCategory = () => {
                 accept=".jpg,.jpeg,.png,.webp"
                 onChange={handleImageChange}
               />
-
+              {fieldErrors.categoryImage && (
+                <small className="field-error">
+                  {fieldErrors.categoryImage}
+                </small>
+              )}
               {previewImage && (
                 <div className="category-image-preview">
                   <img src={previewImage} alt="Category preview" />
@@ -202,7 +226,9 @@ const AddCategory = () => {
                 accept=".jpg,.jpeg,.png,.webp"
                 onChange={handleHeroImageChange}
               />
-
+              {fieldErrors.heroImage && (
+                <small className="field-error">{fieldErrors.heroImage}</small>
+              )}
               {heroPreviewImage && (
                 <div className="category-image-preview">
                   <img src={heroPreviewImage} alt="Category hero preview" />

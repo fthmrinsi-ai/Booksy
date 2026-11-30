@@ -39,6 +39,7 @@ const EditProduct = () => {
   const [existingImages, setExistingImages] = useState([]);
   const [croppedImages, setCroppedImages] = useState([]);
   const [cropImage, setCropImage] = useState(null);
+  const [fieldErrors, setFieldErrors] = useState({});
 
   useEffect(() => {
     const loadProduct = async () => {
@@ -97,6 +98,11 @@ const EditProduct = () => {
     setFormData((previous) => ({
       ...previous,
       [name]: value,
+    }));
+
+    setFieldErrors((previous) => ({
+      ...previous,
+      [name]: "",
     }));
   };
 
@@ -187,16 +193,85 @@ const EditProduct = () => {
   };
 
   const totalImages = existingImages.length + croppedImages.length;
-
   const handleSubmit = async (e) => {
     e.preventDefault();
 
     setError("");
     setSuccessMessage("");
 
-    if (totalImages < 3) {
-      setError("A minimum of 3 images are required.");
+    const errors = {};
 
+    if (!formData.title.trim()) {
+      errors.title = "Book name is required";
+    }
+
+    if (!formData.author.trim()) {
+      errors.author = "Author name is required";
+    }
+
+    if (!formData.isbn.trim()) {
+      errors.isbn = "ISBN is required";
+    }
+
+    if (!formData.category) {
+      errors.category = "Please select a category";
+    }
+
+    if (!formData.description.trim()) {
+      errors.description = "Book description is required";
+    }
+
+    if (formData.price === "" || Number(formData.price) <= 0) {
+      errors.price = "Please enter a valid price";
+    }
+
+    if (
+      formData.discount === "" ||
+      Number(formData.discount) < 0 ||
+      Number(formData.discount) > 100
+    ) {
+      errors.discount = "Discount must be between 0 and 100";
+    }
+
+    if (
+      formData.stockQuantity === "" ||
+      !Number.isInteger(Number(formData.stockQuantity)) ||
+      Number(formData.stockQuantity) < 0
+    ) {
+      errors.stockQuantity = "Please enter a valid stock quantity";
+    }
+
+    if (!formData.publisher.trim()) {
+      errors.publisher = "Publisher name is required";
+    }
+
+    if (!formData.language.trim()) {
+      errors.language = "Language is required";
+    }
+
+    if (
+      formData.pages === "" ||
+      !Number.isInteger(Number(formData.pages)) ||
+      Number(formData.pages) <= 0
+    ) {
+      errors.pages = "Please enter a valid number of pages";
+    }
+
+    if (!formData.publicationDate) {
+      errors.publicationDate = "Publication date is required";
+    }
+
+    if (!formData.edition.trim()) {
+      errors.edition = "Edition is required";
+    }
+
+    if (totalImages < 3) {
+      errors.images = "A minimum of 3 images are required";
+    }
+
+    setFieldErrors(errors);
+
+    if (Object.keys(errors).length > 0) {
       return;
     }
 
@@ -226,13 +301,11 @@ const EditProduct = () => {
       }, 700);
     } catch (error) {
       console.error("Update Product Error:", error);
-
       setError(error.response?.data?.message || "Failed to update product");
     } finally {
       setSaving(false);
     }
   };
-
   if (loading) {
     return (
       <div className="admin-layout">
@@ -300,6 +373,9 @@ const EditProduct = () => {
                 onChange={handleChange}
                 required
               />
+              {fieldErrors.title && (
+                <small className="field-error">{fieldErrors.title}</small>
+              )}
 
               <div className="two-columns">
                 <div>
@@ -312,6 +388,9 @@ const EditProduct = () => {
                     onChange={handleChange}
                     required
                   />
+                  {fieldErrors.author && (
+                    <small className="field-error">{fieldErrors.author}</small>
+                  )}
                 </div>
 
                 <div>
@@ -324,6 +403,9 @@ const EditProduct = () => {
                     onChange={handleChange}
                     required
                   />
+                  {fieldErrors.isbn && (
+                    <small className="field-error">{fieldErrors.isbn}</small>
+                  )}
                 </div>
               </div>
 
@@ -335,6 +417,9 @@ const EditProduct = () => {
                 onChange={handleChange}
                 required
               >
+                {fieldErrors.category && (
+                  <small className="field-error">{fieldErrors.category}</small>
+                )}
                 <option value="">Select a category</option>
 
                 {categories.map((category) => (
@@ -358,6 +443,9 @@ const EditProduct = () => {
                 rows="7"
                 required
               />
+              {fieldErrors.description && (
+                <small className="field-error">{fieldErrors.description}</small>
+              )}
             </section>
 
             {/* MEDIA */}
@@ -441,6 +529,9 @@ const EditProduct = () => {
               <p className="image-count">
                 {totalImages} images added ( minimum 3 )
               </p>
+              {fieldErrors.images && (
+                <small className="field-error">{fieldErrors.images}</small>
+              )}
             </section>
 
             {/* PRICING */}
@@ -457,6 +548,9 @@ const EditProduct = () => {
                 min="0"
                 required
               />
+              {fieldErrors.price && (
+                <small className="field-error">{fieldErrors.price}</small>
+              )}
 
               <label>Discount (%)</label>
 
@@ -468,6 +562,9 @@ const EditProduct = () => {
                 min="0"
                 max="100"
               />
+              {fieldErrors.discount && (
+                <small className="field-error">{fieldErrors.discount}</small>
+              )}
 
               <label>Stock Quantity</label>
 
@@ -479,6 +576,11 @@ const EditProduct = () => {
                 min="0"
                 required
               />
+              {fieldErrors.stockQuantity && (
+                <small className="field-error">
+                  {fieldErrors.stockQuantity}
+                </small>
+              )}
             </section>
 
             {/* ADDITIONAL DETAILS */}
@@ -493,6 +595,9 @@ const EditProduct = () => {
                 value={formData.publisher}
                 onChange={handleChange}
               />
+              {fieldErrors.publisher && (
+                <small className="field-error">{fieldErrors.publisher}</small>
+              )}
 
               <div className="two-columns">
                 <div>
@@ -504,6 +609,11 @@ const EditProduct = () => {
                     value={formData.language}
                     onChange={handleChange}
                   />
+                  {fieldErrors.language && (
+                    <small className="field-error">
+                      {fieldErrors.language}
+                    </small>
+                  )}
                 </div>
 
                 <div>
@@ -516,6 +626,9 @@ const EditProduct = () => {
                     onChange={handleChange}
                     min="0"
                   />
+                  {fieldErrors.pages && (
+                    <small className="field-error">{fieldErrors.pages}</small>
+                  )}
                 </div>
               </div>
 
@@ -527,6 +640,11 @@ const EditProduct = () => {
                 value={formData.publicationDate}
                 onChange={handleChange}
               />
+              {fieldErrors.publicationDate && (
+                <small className="field-error">
+                  {fieldErrors.publicationDate}
+                </small>
+              )}
 
               <label>Edition</label>
 
@@ -536,6 +654,9 @@ const EditProduct = () => {
                 value={formData.edition}
                 onChange={handleChange}
               />
+              {fieldErrors.edition && (
+                <small className="field-error">{fieldErrors.edition}</small>
+              )}
             </section>
 
             {/* BUTTONS */}

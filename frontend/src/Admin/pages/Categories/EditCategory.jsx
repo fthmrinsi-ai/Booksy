@@ -25,7 +25,7 @@ const EditCategory = () => {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
-
+  const [fieldErrors, setFieldErrors] = useState({});
   useEffect(() => {
     const loadCategory = async () => {
       try {
@@ -65,13 +65,17 @@ const EditCategory = () => {
 
     loadCategory();
   }, [id]);
-
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
 
     setFormData((previous) => ({
       ...previous,
       [name]: type === "checkbox" ? checked : value,
+    }));
+
+    setFieldErrors((previous) => ({
+      ...previous,
+      [name]: "",
     }));
   };
   const handleImageChange = (e) => {
@@ -90,8 +94,12 @@ const EditCategory = () => {
       e.target.value = "";
       return;
     }
-
     setError("");
+    setFieldErrors((previous) => ({
+      ...previous,
+      categoryImage: "",
+    }));
+
     setCategoryImage(file);
 
     const imageUrl = URL.createObjectURL(file);
@@ -116,17 +124,39 @@ const EditCategory = () => {
     }
 
     setError("");
+    setFieldErrors((previous) => ({
+      ...previous,
+      heroImage: "",
+    }));
     setHeroImage(file);
 
     const imageUrl = URL.createObjectURL(file);
     setHeroPreviewImage(imageUrl);
   };
-
   const handleSubmit = async (e) => {
     e.preventDefault();
 
+    const errors = {};
+
     if (!formData.name.trim()) {
-      setError("Category name is required");
+      errors.name = "Category name is required";
+    }
+
+    if (!formData.description.trim()) {
+      errors.description = "Description is required";
+    }
+
+    if (!categoryImage && !previewImage) {
+      errors.categoryImage = "Category image is required";
+    }
+
+    if (!heroImage && !heroPreviewImage) {
+      errors.heroImage = "Category hero image is required";
+    }
+
+    setFieldErrors(errors);
+
+    if (Object.keys(errors).length > 0) {
       return;
     }
 
@@ -155,15 +185,11 @@ const EditCategory = () => {
       });
     } catch (error) {
       console.error("Update Category Error:", error);
-      console.log("Status:", error.response?.status);
-      console.log("Response:", error.response?.data);
-
       setError(error.response?.data?.message || "Failed to update category");
     } finally {
       setSaving(false);
     }
   };
-
   if (loading) {
     return (
       <div className="admin-layout">
@@ -210,6 +236,9 @@ const EditCategory = () => {
                 onChange={handleChange}
                 placeholder="Enter category name"
               />
+              {fieldErrors.name && (
+                <small className="field-error">{fieldErrors.name}</small>
+              )}
             </div>
 
             {/* DESCRIPTION */}
@@ -223,6 +252,9 @@ const EditCategory = () => {
                 placeholder="Enter category description"
                 rows="5"
               />
+              {fieldErrors.description && (
+                <small className="field-error">{fieldErrors.description}</small>
+              )}
             </div>
 
             {/* CATEGORY STRIP IMAGE */}
@@ -234,6 +266,11 @@ const EditCategory = () => {
                 accept=".jpg,.jpeg,.png,.webp"
                 onChange={handleImageChange}
               />
+              {fieldErrors.categoryImage && (
+                <small className="field-error">
+                  {fieldErrors.categoryImage}
+                </small>
+              )}
 
               {previewImage && (
                 <div className="category-image-preview">
@@ -259,6 +296,9 @@ const EditCategory = () => {
                 accept=".jpg,.jpeg,.png,.webp"
                 onChange={handleHeroImageChange}
               />
+              {fieldErrors.heroImage && (
+                <small className="field-error">{fieldErrors.heroImage}</small>
+              )}
 
               {heroPreviewImage && (
                 <div className="category-image-preview">

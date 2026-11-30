@@ -4,7 +4,6 @@ import { getCategories } from "../../services/categoryService";
 import Sidebar from "../../components/Sidebar/Sidebar";
 import AdminNavbar from "../../components/AdminNavbar/AdminNavbar";
 import ImageCropper from "../../components/ImageCropper/ImageCropper";
-
 import { getCroppedImg } from "../../utils/cropImage";
 import { createProduct } from "../../services/productService";
 
@@ -53,12 +52,20 @@ const AddProduct = () => {
   const [croppedImages, setCroppedImages] = useState([]);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState({});
 
   const handleChange = (e) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value,
-    });
+    const { name, value } = e.target;
+
+    setFormData((previous) => ({
+      ...previous,
+      [name]: value,
+    }));
+
+    setFieldErrors((previous) => ({
+      ...previous,
+      [name]: "",
+    }));
   };
 
   const handleImageSelect = (e) => {
@@ -142,19 +149,82 @@ const AddProduct = () => {
 
     setError("");
   };
-
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    setError("");
+    const errors = {};
+
+    if (!formData.title.trim()) {
+      errors.title = "Book name is required";
+    }
+
+    if (!formData.author.trim()) {
+      errors.author = "Author name is required";
+    }
+
+    if (!formData.isbn.trim()) {
+      errors.isbn = "ISBN is required";
+    }
+
+    if (!formData.category) {
+      errors.category = "Please select a category";
+    }
+
+    if (!formData.description.trim()) {
+      errors.description = "Book description is required";
+    }
+
+    if (formData.price === "" || Number(formData.price) <= 0) {
+      errors.price = "Please enter a valid price";
+    }
+
+    if (
+      formData.discount === "" ||
+      Number(formData.discount) < 0 ||
+      Number(formData.discount) > 100
+    ) {
+      errors.discount = "Discount must be between 0 and 100";
+    }
+
+    if (
+      formData.stockQuantity === "" ||
+      !Number.isInteger(Number(formData.stockQuantity)) ||
+      Number(formData.stockQuantity) < 0
+    ) {
+      errors.stockQuantity = "Please enter a valid stock quantity";
+    }
 
     if (croppedImages.length < 3) {
-      setError("Please add at least 3 images.");
+      errors.images = "Please add at least 3 product images";
+    }
+    if (!formData.publisher.trim()) {
+      errors.publisher = "Publisher name is required";
+    }
+
+    if (!formData.language.trim()) {
+      errors.language = "Language is required";
+    }
+
+    if (!formData.pages || Number(formData.pages) <= 0) {
+      errors.pages = "Please enter a valid number of pages";
+    }
+
+    if (!formData.publicationDate) {
+      errors.publicationDate = "Publication date is required";
+    }
+
+    if (!formData.edition.trim()) {
+      errors.edition = "Edition is required";
+    }
+    setFieldErrors(errors);
+
+    if (Object.keys(errors).length > 0) {
       return;
     }
 
     try {
       setLoading(true);
+      setError("");
 
       const data = new FormData();
 
@@ -173,13 +243,11 @@ const AddProduct = () => {
       });
     } catch (error) {
       console.error("Create product error:", error);
-
       setError(error.response?.data?.message || "Failed to add product");
     } finally {
       setLoading(false);
     }
   };
-
   return (
     <div className="admin-layout">
       <Sidebar />
@@ -219,6 +287,9 @@ const AddProduct = () => {
                 placeholder="e.g. The Silent Spring"
                 required
               />
+              {fieldErrors.title && (
+                <small className="field-error">{fieldErrors.title}</small>
+              )}
 
               <div className="two-columns">
                 <div>
@@ -231,6 +302,9 @@ const AddProduct = () => {
                     placeholder="e.g. Rachel Carson"
                     required
                   />
+                  {fieldErrors.author && (
+                    <small className="field-error">{fieldErrors.author}</small>
+                  )}
                 </div>
 
                 <div>
@@ -243,6 +317,9 @@ const AddProduct = () => {
                     placeholder="978-X-XXXX-XXXX-X"
                     required
                   />
+                  {fieldErrors.isbn && (
+                    <small className="field-error">{fieldErrors.isbn}</small>
+                  )}
                 </div>
               </div>
 
@@ -252,6 +329,9 @@ const AddProduct = () => {
                 value={formData.category}
                 onChange={handleChange}
               >
+                {fieldErrors.category && (
+                  <small className="field-error">{fieldErrors.category}</small>
+                )}
                 <option value="">Select Category</option>
 
                 {categories.map((category) => (
@@ -275,11 +355,13 @@ const AddProduct = () => {
                 rows="7"
                 required
               />
+              {fieldErrors.description && (
+                <small className="field-error">{fieldErrors.description}</small>
+              )}
             </section>
 
             <section className="product-card">
               <h2>Media</h2>
-
               {croppedImages.length > 0 && (
                 <div className="cropped-images">
                   {croppedImages.map((image, index) => (
@@ -302,7 +384,6 @@ const AddProduct = () => {
                   ))}
                 </div>
               )}
-
               {croppedImages.length < 10 && (
                 <label className="upload-box">
                   <input
@@ -318,12 +399,12 @@ const AddProduct = () => {
                   </small>
                 </label>
               )}
-
-              {/* IMAGE COUNT */}
-
               <p className="image-count">
                 {croppedImages.length} images added ( minimum 3 )
-              </p>
+              </p>{" "}
+              {fieldErrors.images && (
+                <small className="field-error">{fieldErrors.images}</small>
+              )}
             </section>
 
             <section className="product-card">
@@ -339,6 +420,9 @@ const AddProduct = () => {
                 min="0"
                 required
               />
+              {fieldErrors.price && (
+                <small className="field-error">{fieldErrors.price}</small>
+              )}
 
               <label>Discount (%)</label>
 
@@ -350,6 +434,9 @@ const AddProduct = () => {
                 min="0"
                 max="100"
               />
+              {fieldErrors.discount && (
+                <small className="field-error">{fieldErrors.discount}</small>
+              )}
 
               <label>Stock Quantity</label>
 
@@ -361,8 +448,12 @@ const AddProduct = () => {
                 min="0"
                 required
               />
+              {fieldErrors.stockQuantity && (
+                <small className="field-error">
+                  {fieldErrors.stockQuantity}
+                </small>
+              )}
             </section>
-
             <section className="product-card">
               <h2>Additional Details</h2>
 
@@ -375,6 +466,10 @@ const AddProduct = () => {
                 placeholder="Publisher Name"
               />
 
+              {fieldErrors.publisher && (
+                <small className="field-error">{fieldErrors.publisher}</small>
+              )}
+
               <div className="two-columns">
                 <div>
                   <label>Language</label>
@@ -384,6 +479,12 @@ const AddProduct = () => {
                     value={formData.language}
                     onChange={handleChange}
                   />
+
+                  {fieldErrors.language && (
+                    <small className="field-error">
+                      {fieldErrors.language}
+                    </small>
+                  )}
                 </div>
 
                 <div>
@@ -395,6 +496,10 @@ const AddProduct = () => {
                     value={formData.pages}
                     onChange={handleChange}
                   />
+
+                  {fieldErrors.pages && (
+                    <small className="field-error">{fieldErrors.pages}</small>
+                  )}
                 </div>
               </div>
 
@@ -407,6 +512,12 @@ const AddProduct = () => {
                 onChange={handleChange}
               />
 
+              {fieldErrors.publicationDate && (
+                <small className="field-error">
+                  {fieldErrors.publicationDate}
+                </small>
+              )}
+
               <label>Edition</label>
 
               <input
@@ -415,8 +526,11 @@ const AddProduct = () => {
                 onChange={handleChange}
                 placeholder="Hardcover"
               />
-            </section>
 
+              {fieldErrors.edition && (
+                <small className="field-error">{fieldErrors.edition}</small>
+              )}
+            </section>
             <div className="product-submit-row">
               <button
                 type="button"

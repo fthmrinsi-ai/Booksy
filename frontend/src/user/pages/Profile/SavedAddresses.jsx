@@ -1,5 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import PhoneInput from "react-phone-number-input";
+import { isValidPhoneNumber } from "libphonenumber-js";
+import "react-phone-number-input/style.css";
+import { countryRegionData } from "country-region-data";
 import {
   MapPin,
   Plus,
@@ -40,7 +44,62 @@ const getAddressId = (address) => address._id || address.id;
 
 const getErrorMessage = (error, fallback) =>
   error.response?.data?.message || error.message || fallback;
+const COUNTRIES = countryRegionData
+  .map(([name, code]) => ({
+    name,
+    code,
+  }))
+  .sort((a, b) => a.name.localeCompare(b.name));
 
+const getCountryRegions = (countryCode) => {
+  const country = countryRegionData.find((item) => item[1] === countryCode);
+
+  return country ? country[2] : [];
+};
+
+const validateAddressForm = (form, countryCode) => {
+  const errors = {};
+
+  if (!form.fullName.trim()) {
+    errors.fullName = "Please enter the recipient's full name.";
+  }
+
+  if (!form.phone) {
+    errors.phone = "Please enter your phone number.";
+  } else if (!isValidPhoneNumber(form.phone)) {
+    errors.phone =
+      "Please enter a valid phone number for the selected country.";
+  }
+
+  if (!form.address.trim()) {
+    errors.address = "Please enter your street address.";
+  }
+
+  if (!form.city.trim()) {
+    errors.city = "Please enter your city.";
+  }
+
+  if (!form.state.trim()) {
+    errors.state = "Please select or enter your state.";
+  }
+
+  if (!form.zip.trim()) {
+    errors.zip = "Please enter your PIN/postal code.";
+  } else if (countryCode === "IN" && !/^[1-9][0-9]{5}$/.test(form.zip.trim())) {
+    errors.zip = "Indian PIN code must contain exactly 6 digits.";
+  } else if (
+    countryCode !== "IN" &&
+    !/^[a-zA-Z0-9][a-zA-Z0-9 -]{0,10}$/.test(form.zip.trim())
+  ) {
+    errors.zip = "Please enter a valid postal code.";
+  }
+
+  if (!form.country) {
+    errors.country = "Please select your country.";
+  }
+
+  return errors;
+};
 const SavedAddresses = () => {
   const navigate = useNavigate();
   const [addressToDelete, setAddressToDelete] = useState(null);
@@ -53,8 +112,10 @@ const SavedAddresses = () => {
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [form, setForm] = useState({ ...EMPTY_FORM });
+  const [fieldErrors, setFieldErrors] = useState({});
+  const [countryCode, setCountryCode] = useState("IN");
+  const regions = getCountryRegions(countryCode);
 
-  // Load addresses from the backend
   const loadAddresses = useCallback(async () => {
     try {
       setLoading(true);
@@ -79,6 +140,8 @@ const SavedAddresses = () => {
   const openAddForm = () => {
     setEditingId(null);
     setForm({ ...EMPTY_FORM });
+    setCountryCode("IN");
+    setFieldErrors({});
     setError("");
     setNotice("");
     setModalOpen(true);
@@ -87,7 +150,12 @@ const SavedAddresses = () => {
   // Open edit address form
   const openEditForm = (address) => {
     setEditingId(getAddressId(address));
+    const selectedCountry = COUNTRIES.find(
+      (country) => country.name === address.country,
+    );
 
+    setCountryCode(selectedCountry?.code || "IN");
+    setFieldErrors({});
     setForm({
       label: address.label || "Home",
       fullName: address.fullName || address.name || "",
@@ -104,7 +172,6 @@ const SavedAddresses = () => {
     setNotice("");
     setModalOpen(true);
   };
-
   const handleFormChange = (event) => {
     const { name, value, type, checked } = event.target;
 
@@ -112,14 +179,27 @@ const SavedAddresses = () => {
       ...previous,
       [name]: type === "checkbox" ? checked : value,
     }));
-  };
 
+    setFieldErrors((previous) => ({
+      ...previous,
+      [name]: "",
+    }));
+  };
   const handleSubmit = async (event) => {
     event.preventDefault();
 
-    setSaving(true);
     setError("");
     setNotice("");
+
+    const validationErrors = validateAddressForm(form, countryCode);
+
+    setFieldErrors(validationErrors);
+
+    if (Object.keys(validationErrors).length > 0) {
+      return;
+    }
+
+    setSaving(true);
 
     try {
       const payload = {
@@ -141,6 +221,7 @@ const SavedAddresses = () => {
 
       setModalOpen(false);
       setForm({ ...EMPTY_FORM });
+      setFieldErrors({});
 
       setNotice(
         editingId
@@ -154,6 +235,26 @@ const SavedAddresses = () => {
     } finally {
       setSaving(false);
     }
+  };
+  const handleCountryChange = (event) => {
+    const code = event.target.value;
+
+    const selected = COUNTRIES.find((country) => country.code === code);
+
+    setCountryCode(code);
+    setForm((previous) => ({
+      ...previous,
+      country: selected?.name || "",
+      phone: "",
+      state: "",
+      zip: "",
+    }));
+    setFieldErrors((previous) => ({
+      ...previous,
+      country: "",
+      state: "",
+      zip: "",
+    }));
   };
   const handleDeleteAddress = async () => {
     if (!addressToDelete) return;
@@ -471,7 +572,6 @@ const SavedAddresses = () => {
                   name="label"
                   value={form.label}
                   onChange={handleFormChange}
-                  required
                 >
                   <option value="Home">Home</option>
                   <option value="Work">Work</option>
@@ -487,21 +587,32 @@ const SavedAddresses = () => {
                   onChange={handleFormChange}
                   placeholder="Enter full name"
                   autoComplete="name"
-                  required
                 />
+                {fieldErrors.fullName && (
+                  <span className="sa-field-error">{fieldErrors.fullName}</span>
+                )}
               </label>
 
               <label>
                 Phone number
-                <input
-                  name="phone"
-                  type="tel"
-                  value={form.phone}
-                  onChange={handleFormChange}
+                <PhoneInput
+                  international
+                  country={countryCode}
+                  value={form.phone || undefined}
+                  onChange={(value) => {
+                    setForm((prev) => ({ ...prev, phone: value || "" }));
+
+                    setFieldErrors((prev) => ({
+                      ...prev,
+                      phone: "",
+                    }));
+                  }}
+                  className="sa-phone-input"
                   placeholder="Enter phone number"
-                  autoComplete="tel"
-                  required
                 />
+                {fieldErrors.phone && (
+                  <span className="sa-field-error">{fieldErrors.phone}</span>
+                )}
               </label>
 
               <label>
@@ -513,8 +624,10 @@ const SavedAddresses = () => {
                   placeholder="House number, street, area"
                   rows={3}
                   autoComplete="street-address"
-                  required
                 />
+                {fieldErrors.address && (
+                  <span className="sa-field-error">{fieldErrors.address}</span>
+                )}
               </label>
 
               <div className="sa-form-row">
@@ -524,48 +637,83 @@ const SavedAddresses = () => {
                     name="city"
                     value={form.city}
                     onChange={handleFormChange}
-                    placeholder="City"
+                    placeholder="Enter city"
                     autoComplete="address-level2"
-                    required
                   />
+                  {fieldErrors.city && (
+                    <span className="sa-field-error">{fieldErrors.city}</span>
+                  )}
                 </label>
 
                 <label>
-                  State
-                  <input
-                    name="state"
-                    value={form.state}
-                    onChange={handleFormChange}
-                    placeholder="State"
-                    autoComplete="address-level1"
-                    required
-                  />
+                  State / Region
+                  {regions.length > 0 ? (
+                    <select
+                      name="state"
+                      value={form.state}
+                      onChange={handleFormChange}
+                    >
+                      <option value="">Select State</option>
+                      {regions.map((region) => (
+                        <option key={region[1]} value={region[0]}>
+                          {region[0]}
+                        </option>
+                      ))}
+                    </select>
+                  ) : (
+                    <input
+                      name="state"
+                      value={form.state}
+                      onChange={handleFormChange}
+                      placeholder="Enter state / region"
+                      autoComplete="address-level1"
+                    />
+                  )}
+                  {fieldErrors.state && (
+                    <span className="sa-field-error">{fieldErrors.state}</span>
+                  )}
                 </label>
               </div>
 
               <div className="sa-form-row">
                 <label>
-                  PIN code
+                  PIN / Postal code
                   <input
                     name="zip"
+                    type="text"
+                    inputMode="numeric"
                     value={form.zip}
                     onChange={handleFormChange}
-                    placeholder="PIN code"
+                    placeholder={
+                      countryCode === "IN" ? "6-digit PIN code" : "Postal code"
+                    }
                     autoComplete="postal-code"
-                    required
+                    maxLength={countryCode === "IN" ? 6 : 12}
                   />
+                  {fieldErrors.zip && (
+                    <span className="sa-field-error">{fieldErrors.zip}</span>
+                  )}
                 </label>
 
                 <label>
                   Country
-                  <input
+                  <select
                     name="country"
-                    value={form.country}
-                    onChange={handleFormChange}
-                    placeholder="Country"
-                    autoComplete="country-name"
-                    required
-                  />
+                    value={countryCode}
+                    onChange={handleCountryChange}
+                  >
+                    <option value="">Select Country</option>
+                    {COUNTRIES.map((country) => (
+                      <option key={country.code} value={country.code}>
+                        {country.name}
+                      </option>
+                    ))}
+                  </select>
+                  {fieldErrors.country && (
+                    <span className="sa-field-error">
+                      {fieldErrors.country}
+                    </span>
+                  )}
                 </label>
               </div>
 
