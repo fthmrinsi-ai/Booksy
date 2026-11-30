@@ -3,7 +3,7 @@ const Order = require("../../models/Order");
 const Product = require("../../models/Product");
 
 const CANCELLABLE_STATUSES = ["Pending", "Confirmed", "Processing", "Packed"];
-
+const API_BASE_URL = process.env.SERVER_URL || "http://localhost:5000";
 const createOrder = async (req, res) => {
   let createdOrder = null;
   const updatedStock = [];
@@ -122,13 +122,11 @@ const createOrder = async (req, res) => {
       totalDiscount += discountPerItem * quantity;
 
       const productImage = product.images?.[0] || "";
-
       const image = productImage.startsWith("http")
         ? productImage
         : productImage
-          ? `http://localhost:5000${productImage}`
+          ? `${API_BASE_URL}${productImage.startsWith("/") ? "" : "/"}${productImage}`
           : "";
-
       orderItems.push({
         product: product._id,
         title: product.title,

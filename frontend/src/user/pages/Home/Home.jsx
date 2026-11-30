@@ -121,15 +121,19 @@ const Home = () => {
   const nextSlide = () => {
     setActiveSlide((current) => (current + 1) % heroSlides.length);
   };
+  const API_ORIGIN = (
+    import.meta.env.VITE_API_URL || "http://localhost:5000/api"
+  ).replace(/\/api\/?$/, "");
 
   const getImage = (book) => {
     const image = book.images?.[0] || book.image;
 
     if (!image) return "";
 
-    return image.startsWith("http") ? image : `http://localhost:5000${image}`;
-  };
+    if (image.startsWith("http")) return image;
 
+    return `${API_ORIGIN}${image.startsWith("/") ? "" : "/"}${image}`;
+  };
   const getId = (book) => book._id || book.id;
 
   const getDiscountedPrice = (book) =>

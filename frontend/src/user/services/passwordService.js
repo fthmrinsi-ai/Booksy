@@ -1,7 +1,7 @@
 import axios from "axios";
-
-const API_URL = "http://localhost:5000/api/user/password";
-
+const API_URL = `${
+  import.meta.env.VITE_API_URL || "http://localhost:5000/api"
+}/user/password`;
 const getAuthConfig = () => {
   const token = localStorage.getItem("token");
 

@@ -23,11 +23,11 @@ import HomeNavbar from "../../components/HomeNavbar/HomeNavbar";
 import Footer from "../../components/Footer/Footer";
 import { getProduct, getProducts } from "../../services/productService";
 import "./BookDetails.css";
-
-const API_BASE_URL = "http://localhost:5000";
-
+const API_BASE_URL = (
+  import.meta.env.VITE_API_URL || "http://localhost:5000/api"
+).replace(/\/api\/?$/, "");
 const getImageUrl = (image) => {
-  if (!image) return "";
+  if (!image) return;
   if (image.startsWith("http://") || image.startsWith("https://")) {
     return image;
   }
