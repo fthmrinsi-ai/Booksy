@@ -1,401 +1,672 @@
-/* ================================
-   CATEGORY FORM PAGE
-================================ */
+/* =========================================
+   BOOKSY - CATEGORY MANAGEMENT
+========================================= */
 
-.category-form-content {
+.categories-content {
   flex: 1;
   min-width: 0;
-  width: 100%;
-  max-width: 1660px;
+  width: auto;
+  max-width: 1760px;
   margin-left: 250px;
   margin-top: 64px;
   min-height: calc(100vh - 64px);
-  padding: 42px 32px;
+  padding: 32px 36px;
   box-sizing: border-box;
-  background: #fafaf8;
+  background: #f7f8f6;
   overflow-x: hidden;
 }
 
-.category-image-preview {
-  margin-top: 12px;
-  width: 180px;
-  height: 180px;
-  max-width: 100%;
-  border-radius: 12px;
-  overflow: hidden;
-  border: 1px solid #ddd;
-  background: #f5f5f5;
+/* =========================================
+   HEADER
+========================================= */
+
+.categories-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  min-width: 0;
+  margin-bottom: 28px;
 }
 
-.category-image-preview img {
+.categories-header > div:first-child {
+  min-width: 0;
+  flex: 1;
+}
+
+.categories-header h1 {
+  margin: 0;
+  font-size: 30px;
+  line-height: 1.3;
+  font-weight: 650;
+  color: #003b2f;
+  overflow-wrap: anywhere;
+}
+
+.categories-header p {
+  margin: 8px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #777f79;
+  overflow-wrap: anywhere;
+}
+
+/* =========================================
+   ADD CATEGORY BUTTON
+========================================= */
+
+.add-category-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-shrink: 0;
+  min-height: 42px;
+  border: none;
+  background: #003b2f;
+  color: #fff;
+  padding: 11px 21px;
+  border-radius: 7px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  box-sizing: border-box;
+  transition: all 0.2s ease;
+}
+
+.add-category-btn:hover {
+  background: #004f3e;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0, 59, 47, 0.15);
+}
+
+/* =========================================
+   SEARCH TOOLBAR
+========================================= */
+
+.category-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  padding: 14px 18px;
+  border: 1px solid #e4e8e3;
+  border-bottom: none;
+  border-radius: 10px 10px 0 0;
+  background: #fff;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.category-search-box {
+  width: 340px;
+  max-width: 100%;
+  min-width: 0;
+  height: 42px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 13px;
+  background: #fafbf9;
+  border: 1px solid #dfe5df;
+  border-radius: 6px;
+  box-sizing: border-box;
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease;
+}
+
+.category-search-box:focus-within {
+  border-color: #00634e;
+  background: #fff;
+}
+
+.category-search-icon {
+  color: #64746a;
+  font-size: 20px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.category-search {
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 14px;
+  color: #27352d;
+}
+
+.category-search::placeholder {
+  color: #9ba39c;
+}
+
+/* =========================================
+   ERROR MESSAGE
+========================================= */
+
+.category-error {
+  margin-bottom: 15px;
+  padding: 12px 16px;
+  background: #fff1f0;
+  border: 1px solid #f2d0cc;
+  border-radius: 6px;
+  color: #b83d35;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+/* =========================================
+   TABLE CARD
+========================================= */
+
+.category-table-card {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  background: #fff;
+  border: 1px solid #e4e8e3;
+  border-radius: 0 0 10px 10px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  box-sizing: border-box;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* =========================================
+   TABLE
+========================================= */
+
+.category-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.category-table th {
+  height: 52px;
+  padding: 0 22px;
+  text-align: left;
+  background: #f1f5f1;
+  border-bottom: 1px solid #e3e8e2;
+  color: #526158;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.65px;
+  white-space: nowrap;
+}
+
+.category-table th:nth-child(1) {
+  width: 44%;
+}
+
+.category-table th:nth-child(2) {
+  width: 22%;
+}
+
+.category-table th:nth-child(3) {
+  width: 18%;
+}
+
+.category-table th:nth-child(4) {
+  width: 16%;
+}
+
+.category-table td {
+  height: 82px;
+  padding: 12px 22px;
+  border-bottom: 1px solid #edf0ec;
+  color: #4d5850;
+  font-size: 14px;
+  vertical-align: middle;
+}
+
+.category-table tbody tr {
+  transition: background 0.2s ease;
+}
+
+.category-table tbody tr:hover {
+  background: #fafcf9;
+}
+
+.category-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* =========================================
+   CATEGORY IMAGE AND NAME
+========================================= */
+
+.category-name {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.category-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 8px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #edf3ee;
+  border: 1px solid #e5ebe5;
+  flex-shrink: 0;
+  font-size: 22px;
+}
+
+.category-icon img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
 }
 
-/* ================================
-   HEADER
-================================ */
-
-.category-form-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 16px;
-  min-width: 0;
-  margin-bottom: 22px;
-}
-
-.category-form-header > div {
+.category-name span {
+  color: #24372d;
+  font-size: 15px;
+  font-weight: 600;
   min-width: 0;
   flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.category-form-header h1 {
-  margin: 0;
-  font-size: 25px;
-  line-height: 1.25;
-  font-weight: 600;
-  color: #222;
-  overflow-wrap: anywhere;
-}
+/* =========================================
+   PRODUCT COUNT
+========================================= */
 
-.category-form-header p {
-  margin: 6px 0 0;
-  font-size: 13px;
-  line-height: 1.5;
-  color: #777;
-  overflow-wrap: anywhere;
-}
-
-/* ================================
-   FORM CARD
-================================ */
-
-.category-form-card {
-  width: 100%;
-  min-width: 0;
-  max-width: 900px;
-  background: #fff;
-  border: 1px solid #d9ddd7;
-  border-radius: 9px;
-  padding: 28px;
-  box-sizing: border-box;
-}
-
-/* ================================
-   ERROR
-================================ */
-
-.category-form-error {
-  margin-bottom: 20px;
-  padding: 10px 13px;
-  background: #fff0f0;
-  border: 1px solid #f0d0d0;
-  color: #c0392b;
-  border-radius: 5px;
-  font-size: 12px;
-  overflow-wrap: anywhere;
-}
-
-/* ================================
-   FORM GROUP
-================================ */
-
-.form-group {
-  min-width: 0;
-  margin-bottom: 22px;
-}
-
-.form-group label {
-  display: block;
-  margin-bottom: 8px;
-  font-size: 12px;
+.category-table td:nth-child(2) {
+  color: #657269;
+  font-size: 14px;
   font-weight: 500;
-  color: #333;
-  overflow-wrap: anywhere;
+  white-space: nowrap;
 }
 
-/* ================================
-   INPUTS
-================================ */
+/* =========================================
+   STATUS BADGES
+========================================= */
 
-.form-group input,
-.form-group textarea,
-.form-group select {
-  width: 100%;
-  min-width: 0;
-  max-width: 100%;
-  box-sizing: border-box;
-  border: 1px solid #d5d8d2;
-  border-radius: 6px;
-  padding: 10px 12px;
+.category-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.category-status.active {
+  background: #e8f3eb;
+  color: #267044;
+}
+
+.category-status.inactive {
+  background: #f0f1ee;
+  color: #747b75;
+}
+
+.status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  flex-shrink: 0;
+}
+
+/* =========================================
+   ACTION BUTTONS
+========================================= */
+
+.category-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
+}
+
+.category-actions button {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #e4e9e3;
   background: #fff;
-  color: #333;
-  font-family: inherit;
-  font-size: 13px;
-  outline: none;
-  transition:
-    border-color 0.2s ease,
-    box-shadow 0.2s ease;
-}
-
-.form-group input,
-.form-group select {
-  height: 40px;
-}
-
-.form-group select {
+  color: #426052;
   cursor: pointer;
+  font-size: 18px;
+  border-radius: 6px;
+  transition: all 0.2s ease;
 }
 
-.form-group textarea {
-  min-height: 110px;
-  resize: vertical;
+.category-actions .edit-btn:hover {
+  background: #eaf2ed;
+  border-color: #b8d0c0;
+  color: #004225;
 }
 
-.form-group input::placeholder,
-.form-group textarea::placeholder {
-  color: #999;
+.category-actions .delete-btn:hover {
+  background: #fff0ef;
+  border-color: #f0c9c5;
+  color: #b83d35 !important;
 }
 
-/* ================================
-   INPUT FOCUS
-================================ */
+/* =========================================
+   PAGINATION
+========================================= */
 
-.form-group input:focus,
-.form-group textarea:focus,
-.form-group select:focus {
-  border-color: #205b2c;
-  box-shadow: 0 0 0 2px rgba(32, 91, 44, 0.1);
-}
-
-/* ================================
-   CATEGORY INFO
-================================ */
-
-.category-info {
+.category-pagination {
+  min-height: 64px;
+  padding: 12px 22px;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-  min-width: 0;
-  padding: 14px 16px;
-  margin-bottom: 20px;
-  background: #f4f6f2;
-  border: 1px solid #e1e5df;
-  border-radius: 6px;
-  font-size: 12px;
-  color: #555;
-  box-sizing: border-box;
-}
-
-.category-info > span {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-.category-info strong {
-  color: #205b2c;
-  font-size: 14px;
-}
-
-/* ================================
-   ACTIVE TOGGLE
-================================ */
-
-.category-toggle {
-  min-width: 0;
-  margin-bottom: 25px;
-}
-
-.category-toggle label {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  cursor: pointer;
-  font-size: 13px;
-  line-height: 1.4;
-  color: #444;
-  overflow-wrap: anywhere;
-}
-
-.category-toggle input {
-  width: 16px;
-  height: 16px;
-  flex-shrink: 0;
-  margin: 0;
-  accent-color: #205b2c;
-  cursor: pointer;
-}
-
-/* ================================
-   FORM BUTTONS
-================================ */
-
-.category-form-actions {
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
-  gap: 10px;
-  padding-top: 20px;
-  border-top: 1px solid #e5e5e2;
-}
-
-.cancel-category-btn,
-.save-category-btn {
-  min-width: 110px;
-  min-height: 38px;
-  padding: 0 18px;
-  border-radius: 20px;
-  font-size: 12px;
-  font-weight: 500;
-  cursor: pointer;
-  box-sizing: border-box;
-  transition:
-    background 0.2s ease,
-    border-color 0.2s ease,
-    opacity 0.2s ease;
-}
-
-/* Cancel */
-
-.cancel-category-btn {
-  border: 1px solid #205b2c;
+  gap: 12px;
+  border: 1px solid #e4e8e3;
+  border-radius: 0 0 10px 10px;
   background: #fff;
-  color: #205b2c;
+  box-sizing: border-box;
 }
 
-.cancel-category-btn:hover {
-  background: #f1f6f1;
+.category-pagination-info {
+  color: #737e75;
+  font-size: 13px;
+  min-width: 0;
+  line-height: 1.5;
 }
 
-/* Save */
-
-.save-category-btn {
-  border: 1px solid #205b2c;
-  background: #205b2c;
-  color: #fff;
+.category-pagination-controls {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-shrink: 0;
 }
 
-.save-category-btn:hover:not(:disabled) {
-  background: #17451f;
+.category-pagination-controls button {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #dfe6df;
+  border-radius: 6px;
+  background: #fff;
+  color: #315c49;
+  font-size: 18px;
+  cursor: pointer;
+  transition: all 0.2s ease;
 }
 
-.save-category-btn:disabled {
-  opacity: 0.6;
+.category-pagination-controls button:hover:not(:disabled) {
+  border-color: #003b2f;
+  background: #edf4ef;
+  color: #003b2f;
+}
+
+.category-pagination-controls button:disabled {
+  color: #b9c0ba;
+  background: #f8f9f7;
   cursor: not-allowed;
 }
 
-/* ================================
-   LOADING
-================================ */
-
-.category-loading {
-  padding: 50px 20px;
-  text-align: center;
-  color: #777;
+.category-pagination-controls .category-page-number {
+  background: #003b2f;
+  color: #fff;
+  border-color: #003b2f;
   font-size: 13px;
+  font-weight: 600;
 }
 
-/* ================================
-   RESPONSIVE
-================================ */
+/* =========================================
+   LOADING AND EMPTY STATE
+========================================= */
+
+.category-message {
+  padding: 75px 20px;
+  text-align: center;
+  color: #7b857d;
+}
+
+.category-message h3 {
+  margin: 0 0 9px;
+  color: #244333;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.category-message p {
+  margin: 0;
+  font-size: 14px;
+}
+
+/* =========================================
+   RESPONSIVE DESIGN
+========================================= */
+
+@media (max-width: 1360px) {
+  .categories-content {
+    padding: 28px 26px;
+  }
+}
 
 @media (max-width: 1100px) {
-  .category-form-content {
-    padding: 28px 24px;
+  .categories-content {
+    padding: 26px 22px;
+  }
+
+  .category-table th,
+  .category-table td {
+    padding-left: 16px;
+    padding-right: 16px;
   }
 }
 
 @media (max-width: 900px) {
-  .category-form-content {
-    margin-left: 200px;
-    padding: 24px 20px;
+  .categories-content {
+    margin-left: 250px;
+    padding: 25px 20px;
   }
 
-  .category-form-card {
-    max-width: 100%;
-    padding: 22px;
+  .categories-header h1 {
+    font-size: 26px;
   }
 }
 
-@media (max-width: 700px) {
-  .category-form-content {
-    width: 100%;
-    max-width: 100vw;
+@media (max-width: 800px) {
+  .categories-content {
     margin-left: 0;
-    margin-top: 64px;
-    min-height: calc(100vh - 64px);
-    padding: 20px 16px 36px;
+    width: auto;
+    max-width: 100%;
+    padding: 20px 16px 32px;
+  }
+}
+
+@media (max-width: 650px) {
+  .categories-content {
+    padding: 18px 16px 28px;
   }
 
-  .category-form-header {
+  .categories-header {
     flex-direction: column;
     align-items: stretch;
-    gap: 10px;
-    margin-bottom: 18px;
+    gap: 14px;
+    margin-bottom: 16px;
   }
 
-  .category-form-header h1 {
-    font-size: 22px;
+  .add-category-btn {
+    width: 100%;
+    min-height: 44px;
+    border-radius: 8px;
+    font-size: 14px;
   }
 
-  .category-form-card {
-    padding: 18px 16px;
-    border-radius: 10px;
+  .category-toolbar {
+    padding: 14px;
+    border: 1px solid #e4e8e3;
+    border-bottom: none;
+    border-radius: 10px 10px 0 0;
   }
 
-  .form-group {
-    margin-bottom: 18px;
+  .category-search-box {
+    width: 100%;
+    height: 44px;
+    border-radius: 8px;
+    background: #fff;
   }
 
   /* 16px prevents automatic zoom on mobile browsers */
-  .form-group input,
-  .form-group textarea,
-  .form-group select {
+  .category-search {
     font-size: 16px;
   }
 
-  .category-info {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 6px;
-    padding: 12px 14px;
+  .category-table-card {
+    border: 1px solid #e4e8e3;
+    border-radius: 0 0 10px 10px;
+    overflow-x: hidden;
   }
 
-  .category-form-actions {
-    flex-direction: column-reverse;
-    align-items: stretch;
-    gap: 10px;
-    padding-top: 16px;
-  }
-
-  .cancel-category-btn,
-  .save-category-btn {
+  .category-table {
     width: 100%;
-    min-height: 42px;
+    min-width: 0;
+    table-layout: fixed;
+  }
+
+  .category-table th:nth-child(1),
+  .category-table td:nth-child(1) {
+    width: 52%;
+  }
+
+  .category-table th:nth-child(2),
+  .category-table td:nth-child(2) {
+    width: 30%;
+  }
+
+  .category-table th:nth-child(3),
+  .category-table td:nth-child(3) {
+    width: 18%;
+  }
+
+  .category-table th:nth-child(4),
+  .category-table td:nth-child(4) {
+    width: auto;
+  }
+
+  .category-table th {
+    height: 46px;
+    padding: 0 12px;
+    font-size: 12px;
+  }
+
+  .category-table td {
+    height: 78px;
+    padding: 10px 12px;
+    font-size: 14px;
+  }
+
+  .category-table td:nth-child(2) {
+    font-size: 14px;
+  }
+
+  .category-name {
+    gap: 12px;
+  }
+
+  .category-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 8px;
+  }
+
+  .category-name span {
+    font-size: 15px;
+  }
+
+  .category-status {
+    padding: 6px;
+    gap: 0;
+    border-radius: 50%;
+  }
+
+  .category-status span:not(.status-dot) {
+    display: none;
+  }
+
+  .category-pagination {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 12px;
+    border: 1px solid #e4e8e3;
+    border-radius: 0 0 10px 10px;
+  }
+
+  .category-pagination-info {
+    text-align: center;
     font-size: 13px;
+  }
+
+  .category-pagination-controls {
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .category-pagination-controls button {
+    width: 34px;
+    height: 34px;
   }
 }
 
 @media (max-width: 420px) {
-  .category-form-content {
-    padding: 16px 12px 32px;
+  .categories-content {
+    padding: 16px 14px 24px;
   }
 
-  .category-form-header h1 {
-    font-size: 20px;
+  .categories-header h1 {
+    font-size: 25px;
   }
 
-  .category-form-card {
-    padding: 16px 14px;
+  .category-table th {
+    padding: 0 10px;
+    font-size: 11px;
   }
 
-  .category-image-preview {
-    width: 140px;
-    height: 140px;
+  .category-table td {
+    padding: 10px;
+    font-size: 13px;
+  }
+
+  .category-table td:nth-child(2) {
+    font-size: 13px;
+  }
+
+  .category-icon {
+    width: 44px;
+    height: 44px;
+  }
+
+  .category-name span {
+    font-size: 14px;
+  }
+
+  .category-pagination-controls button {
+    width: 32px;
+    height: 32px;
+    font-size: 16px;
   }
 }

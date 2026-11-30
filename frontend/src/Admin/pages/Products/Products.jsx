@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import AdminNavbar from "../../components/AdminNavbar/AdminNavbar";
 import Sidebar from "../../components/Sidebar/Sidebar";
@@ -15,6 +15,7 @@ import autoTable from "jspdf-autotable";
 import DeleteModal from "../../components/DeleteModal/DeleteModal";
 import { getProducts, deleteProduct } from "../../services/productService";
 import "./Products.css";
+
 const API_BASE_URL = (
   import.meta.env.VITE_API_URL || "http://localhost:5000/api"
 ).replace(/\/api\/?$/, "");
@@ -23,6 +24,7 @@ const PRODUCTS_PER_PAGE = 10;
 
 const Products = () => {
   const navigate = useNavigate();
+  const exportRef = useRef(null);
 
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -60,6 +62,17 @@ const Products = () => {
 
   useEffect(() => {
     loadProducts();
+  }, []);
+
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (exportRef.current && !exportRef.current.contains(event.target)) {
+        setShowExportMenu(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
   const categories = useMemo(() => {
@@ -346,7 +359,7 @@ const Products = () => {
             </div>
 
             <div className="products-header-actions">
-              <div className="products-export">
+              <div className="products-export" ref={exportRef}>
                 <button
                   type="button"
                   className="products-export-button"
@@ -378,6 +391,7 @@ const Products = () => {
               </div>
 
               <button
+                type="button"
                 className="add-product-button"
                 onClick={() => navigate("/admin/products/add")}
               >
@@ -388,8 +402,10 @@ const Products = () => {
 
           {error && (
             <div className="products-error">
-              {error}
-              <button onClick={() => setError("")}>×</button>
+              <span>{error}</span>
+              <button type="button" onClick={() => setError("")}>
+                ×
+              </button>
             </div>
           )}
 
@@ -441,95 +457,100 @@ const Products = () => {
                 <p>Try changing your category or stock status filter.</p>
               </div>
             ) : (
-              <table className="products-table">
-                <thead>
-                  <tr>
-                    <th>BOOK</th>
-                    <th>AUTHOR</th>
-                    <th>CATEGORY</th>
-                    <th>PRICE</th>
-                    <th>STOCK STATUS</th>
-                    <th>ACTIONS</th>
-                  </tr>
-                </thead>
+              <div className="products-table-wrapper">
+                <table className="products-table">
+                  <thead>
+                    <tr>
+                      <th>BOOK</th>
+                      <th>AUTHOR</th>
+                      <th>CATEGORY</th>
+                      <th>PRICE</th>
+                      <th>STOCK STATUS</th>
+                      <th>ACTIONS</th>
+                    </tr>
+                  </thead>
 
-                <tbody>
-                  {paginatedProducts.map((product) => {
-                    const stockStatus = getStockStatus(product.stockQuantity);
+                  <tbody>
+                    {paginatedProducts.map((product) => {
+                      const stockStatus = getStockStatus(product.stockQuantity);
 
-                    return (
-                      <tr key={product._id}>
-                        <td>
-                          <div className="product-book">
-                            <div className="product-image">
-                              {getProductImage(product) ? (
-                                <img
-                                  src={getProductImage(product)}
-                                  alt={product.title}
-                                />
-                              ) : (
-                                <span>📚</span>
-                              )}
+                      return (
+                        <tr key={product._id}>
+                          <td>
+                            <div className="product-book">
+                              <div className="product-image">
+                                {getProductImage(product) ? (
+                                  <img
+                                    src={getProductImage(product)}
+                                    alt={product.title}
+                                  />
+                                ) : (
+                                  <span>📚</span>
+                                )}
+                              </div>
+                              <span title={product.title}>{product.title}</span>
                             </div>
+                          </td>
 
-                            <span>{product.title}</span>
-                          </div>
-                        </td>
+                          <td>{product.author}</td>
 
-                        <td>{product.author}</td>
+                          <td>
+                            <span className="product-category">
+                              {product.category}
+                            </span>
+                          </td>
 
-                        <td>
-                          <span className="product-category">
-                            {product.category}
-                          </span>
-                        </td>
+                          <td>₹{product.price}</td>
 
-                        <td>₹{product.price}</td>
-
-                        <td>
-                          <span
-                            className={`product-stock-status ${stockStatus.className}`}
-                          >
-                            <span className="stock-dot">•</span>
-                            {stockStatus.label}
-                          </span>
-                        </td>
-
-                        <td>
-                          <div className="product-actions">
-                            <button
-                              title="View"
-                              onClick={() =>
-                                navigate(`/admin/products/${product._id}`)
-                              }
+                          <td>
+                            <span
+                              className={`product-stock-status ${stockStatus.className}`}
                             >
-                              ◉
-                            </button>
+                              <span className="stock-dot" />
+                              {stockStatus.label}
+                            </span>
+                          </td>
 
-                            <button
-                              title="Edit"
-                              onClick={() =>
-                                navigate(`/admin/products/${product._id}/edit`)
-                              }
-                            >
-                              ✎
-                            </button>
+                          <td>
+                            <div className="product-actions">
+                              <button
+                                type="button"
+                                title="View"
+                                onClick={() =>
+                                  navigate(`/admin/products/${product._id}`)
+                                }
+                              >
+                                ◉
+                              </button>
 
-                            <button
-                              type="button"
-                              className="delete-button"
-                              onClick={() => handleDelete(product._id)}
-                              title="Delete"
-                            >
-                              <Trash2 size={17} />
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
+                              <button
+                                type="button"
+                                title="Edit"
+                                onClick={() =>
+                                  navigate(
+                                    `/admin/products/${product._id}/edit`,
+                                  )
+                                }
+                              >
+                                ✎
+                              </button>
+
+                              <button
+                                type="button"
+                                className="delete-button"
+                                onClick={() => handleDelete(product._id)}
+                                title="Delete"
+                              >
+                                <Trash2 size={17} />
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
             )}
 
             {!loading && filteredProducts.length > 0 && (
@@ -545,6 +566,7 @@ const Products = () => {
 
                 <div className="pagination-buttons">
                   <button
+                    type="button"
                     disabled={currentPage === 1}
                     onClick={() =>
                       setCurrentPage((page) => Math.max(page - 1, 1))
@@ -559,6 +581,7 @@ const Products = () => {
                   ).map((page) => (
                     <button
                       key={page}
+                      type="button"
                       className={currentPage === page ? "active" : ""}
                       onClick={() => setCurrentPage(page)}
                     >
@@ -567,6 +590,7 @@ const Products = () => {
                   ))}
 
                   <button
+                    type="button"
                     disabled={currentPage === totalPages}
                     onClick={() =>
                       setCurrentPage((page) => Math.min(page + 1, totalPages))

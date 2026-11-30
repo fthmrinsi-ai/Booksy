@@ -5,12 +5,12 @@
 .inventory-content {
   flex: 1;
   min-width: 0;
-  width: 100%;
-  max-width: 1650px;
+  width: calc(100% - 250px);
+  max-width: 1760px;
   margin-left: 250px;
   margin-top: 64px;
   min-height: calc(100vh - 64px);
-  padding: 30px 36px;
+  padding: 32px 36px;
   box-sizing: border-box;
   background: #f7f8f6;
   color: #222;
@@ -25,12 +25,12 @@
   justify-content: space-between;
   align-items: center;
   gap: 20px;
-  margin-bottom: 25px;
+  margin-bottom: 26px;
 }
 
 .inventory-header h1 {
   margin: 0;
-  font-size: 30px;
+  font-size: 33px;
   font-weight: 700;
   color: #003b2f;
 }
@@ -38,7 +38,7 @@
 .inventory-header p {
   margin: 7px 0 0;
   color: #777;
-  font-size: 14px;
+  font-size: 15px;
 }
 
 .inventory-header-actions {
@@ -56,17 +56,17 @@
 }
 
 .inventory-export-button {
-  min-height: 40px;
+  min-height: 42px;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 0 15px;
+  padding: 0 17px;
   border: 1px solid #cbd7d0;
   border-radius: 6px;
   background: #fff;
   color: #003b2f;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s ease;
@@ -78,11 +78,11 @@
 }
 
 .inventory-export-button > span:first-child {
-  font-size: 17px;
+  font-size: 18px;
 }
 
 .export-chevron {
-  font-size: 16px;
+  font-size: 17px;
 }
 
 .inventory-export-menu {
@@ -90,7 +90,7 @@
   top: calc(100% + 8px);
   right: 0;
   z-index: 100;
-  width: 180px;
+  width: 190px;
   padding: 6px;
   border: 1px solid #e0e6e1;
   border-radius: 8px;
@@ -103,13 +103,13 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 10px 11px;
+  padding: 10px 12px;
   border: none;
   border-radius: 5px;
   background: transparent;
   color: #34443b;
   text-align: left;
-  font-size: 13px;
+  font-size: 14px;
   cursor: pointer;
   transition: background 0.2s ease;
 }
@@ -120,8 +120,8 @@
 }
 
 .export-file-icon {
-  width: 25px;
-  height: 25px;
+  width: 26px;
+  height: 26px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -151,13 +151,13 @@
 
 .inventory-message {
   margin-bottom: 16px;
-  padding: 11px 14px;
+  padding: 12px 16px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
   border-radius: 6px;
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .inventory-message.error {
@@ -176,7 +176,7 @@
   border: none;
   background: transparent;
   color: inherit;
-  font-size: 19px;
+  font-size: 20px;
   cursor: pointer;
 }
 
@@ -187,14 +187,14 @@
 .inventory-summary {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 15px;
-  margin-bottom: 22px;
+  gap: 16px;
+  margin-bottom: 24px;
 }
 
 .inventory-summary-card {
   min-width: 0;
-  min-height: 105px;
-  padding: 18px 20px;
+  min-height: 112px;
+  padding: 20px 22px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -217,26 +217,26 @@
 
 .inventory-summary-card span {
   color: #777;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
 }
 
 .inventory-summary-card strong {
   color: #003b2f;
-  font-size: 27px;
+  font-size: 30px;
   font-weight: 700;
   line-height: 1;
 }
 
 .summary-icon {
-  width: 42px;
-  height: 42px;
+  width: 46px;
+  height: 46px;
   flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: center;
   border-radius: 8px;
-  font-size: 18px;
+  font-size: 20px;
   font-weight: 700;
 }
 
@@ -266,9 +266,9 @@
 
 .inventory-main {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 310px;
+  grid-template-columns: minmax(0, 1fr) 340px;
   align-items: start;
-  gap: 18px;
+  gap: 20px;
 }
 
 .inventory-list-card,
@@ -285,11 +285,11 @@
 ======================================== */
 
 .inventory-list-header {
-  padding: 18px 18px;
+  padding: 20px 20px;
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: 15px;
+  gap: 16px;
   border-bottom: 1px solid #e0e6e1;
 }
 
@@ -297,22 +297,22 @@
 .adjust-stock-card h2 {
   margin: 0;
   color: #003b2f;
-  font-size: 17px;
+  font-size: 19px;
   font-weight: 700;
 }
 
 .inventory-search-area {
   width: 100%;
   display: grid;
-  grid-template-columns: minmax(150px, 1.5fr) repeat(3, minmax(105px, 1fr));
+  grid-template-columns: minmax(180px, 1.6fr) repeat(3, minmax(125px, 1fr));
   align-items: center;
-  gap: 9px;
+  gap: 10px;
 }
 
 .inventory-search {
-  height: 38px;
+  height: 42px;
   min-width: 0;
-  padding: 0 11px;
+  padding: 0 13px;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -328,7 +328,7 @@
 
 .inventory-search span {
   color: #718078;
-  font-size: 19px;
+  font-size: 20px;
 }
 
 .inventory-search input {
@@ -340,7 +340,7 @@
   background: transparent;
   color: #222;
   font-family: inherit;
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .inventory-search input::placeholder {
@@ -350,15 +350,15 @@
 .inventory-search-area select {
   width: 100%;
   min-width: 0;
-  height: 38px;
-  padding: 0 9px;
+  height: 42px;
+  padding: 0 11px;
   border: 1px solid #d6ded8;
   border-radius: 6px;
   outline: none;
   background: #fff;
   color: #34443b;
   font-family: inherit;
-  font-size: 12px;
+  font-size: 14px;
   cursor: pointer;
 }
 
@@ -377,7 +377,7 @@
 
 .inventory-table {
   width: 100%;
-  min-width: 650px;
+  min-width: 780px;
   border-collapse: collapse;
   table-layout: fixed;
   text-align: left;
@@ -388,23 +388,23 @@
 }
 
 .inventory-table th {
-  height: 44px;
-  padding: 0 12px;
+  height: 50px;
+  padding: 0 16px;
   text-align: left;
   border-bottom: 1px solid #e0e6e1;
   color: #456055;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.4px;
+  letter-spacing: 0.45px;
   white-space: nowrap;
 }
 
 .inventory-table th:nth-child(1) {
-  width: 30%;
+  width: 32%;
 }
 
 .inventory-table th:nth-child(2) {
-  width: 17%;
+  width: 16%;
 }
 
 .inventory-table th:nth-child(3) {
@@ -412,19 +412,19 @@
 }
 
 .inventory-table th:nth-child(4) {
-  width: 21%;
+  width: 19%;
 }
 
 .inventory-table th:nth-child(5) {
-  width: 13%;
+  width: 14%;
 }
 
 .inventory-table td {
-  height: 70px;
-  padding: 8px 12px;
+  height: 82px;
+  padding: 12px 16px;
   border-bottom: 1px solid #edf0ed;
   color: #46534b;
-  font-size: 12px;
+  font-size: 14px;
   vertical-align: middle;
 }
 
@@ -447,21 +447,21 @@
 .inventory-product {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   min-width: 0;
 }
 
 .inventory-product-image {
-  width: 43px;
-  height: 57px;
+  width: 48px;
+  height: 64px;
   flex-shrink: 0;
   overflow: hidden;
-  border-radius: 3px;
+  border-radius: 4px;
   background: #f2f2ef;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 19px;
+  font-size: 21px;
 }
 
 .inventory-product-image img {
@@ -476,26 +476,27 @@
   flex-direction: column;
   gap: 5px;
   min-width: 0;
+  flex: 1;
 }
 
 .inventory-product strong {
-  max-width: 170px;
+  max-width: none;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   color: #24372d;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
 }
 
 .inventory-product small {
   color: #818a83;
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .inventory-sku {
   color: #46534b;
-  font-size: 11px;
+  font-size: 13px;
   white-space: nowrap;
 }
 
@@ -504,7 +505,7 @@
 ======================================== */
 
 .stock-level {
-  width: 90px;
+  width: 105px;
   display: flex;
   flex-direction: column;
   gap: 7px;
@@ -518,18 +519,18 @@
 
 .stock-number strong {
   color: #304538;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
 }
 
 .stock-number span {
   color: #929b94;
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .stock-bar {
   width: 100%;
-  height: 5px;
+  height: 6px;
   overflow: hidden;
   border-radius: 10px;
   background: #edf0ed;
@@ -562,9 +563,9 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 6px 9px;
+  padding: 7px 11px;
   border-radius: 20px;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
   white-space: nowrap;
 }
@@ -589,13 +590,13 @@
 ======================================== */
 
 .inventory-update-button {
-  padding: 7px 12px;
+  padding: 8px 14px;
   border: 1px solid #cbded1;
   border-radius: 5px;
   background: #f2f7f3;
   color: #006044;
   font-family: inherit;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s ease;
@@ -620,19 +621,19 @@
   justify-content: center;
   text-align: center;
   color: #777;
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .inventory-empty h3 {
   margin: 0 0 7px;
   color: #30443a;
-  font-size: 16px;
+  font-size: 18px;
 }
 
 .inventory-empty p {
   margin: 0;
   color: #818a83;
-  font-size: 13px;
+  font-size: 14px;
 }
 
 /* ========================================
@@ -640,8 +641,8 @@
 ======================================== */
 
 .inventory-pagination {
-  min-height: 58px;
-  padding: 0 16px;
+  min-height: 62px;
+  padding: 0 20px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -652,18 +653,18 @@
 
 .inventory-pagination > span {
   color: #68766e;
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .pagination-buttons {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
 }
 
 .pagination-buttons button {
-  width: 30px;
-  height: 30px;
+  width: 34px;
+  height: 34px;
   padding: 0;
   display: flex;
   align-items: center;
@@ -672,7 +673,7 @@
   border-radius: 5px;
   background: #fff;
   color: #43574b;
-  font-size: 13px;
+  font-size: 14px;
   cursor: pointer;
   transition: all 0.2s ease;
 }
@@ -699,7 +700,7 @@
 
 .adjust-stock-card {
   width: 100%;
-  padding: 20px;
+  padding: 22px;
 }
 
 .adjust-stock-card h2 {
@@ -713,8 +714,8 @@
 .selected-inventory-product {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 10px;
+  gap: 12px;
+  padding: 12px;
   margin-bottom: 18px;
   border: 1px solid #e0e6e1;
   border-radius: 6px;
@@ -722,16 +723,16 @@
 }
 
 .selected-product-image {
-  width: 43px;
-  height: 57px;
+  width: 48px;
+  height: 64px;
   flex-shrink: 0;
   overflow: hidden;
-  border-radius: 3px;
+  border-radius: 4px;
   background: #f2f2ef;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 19px;
+  font-size: 21px;
 }
 
 .selected-product-image img {
@@ -745,12 +746,13 @@
   flex-direction: column;
   gap: 5px;
   min-width: 0;
+  flex: 1;
 }
 
 .selected-inventory-product strong {
   overflow: hidden;
   color: #24372d;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -758,34 +760,34 @@
 
 .selected-inventory-product small {
   color: #818a83;
-  font-size: 11px;
+  font-size: 12px;
 }
 
 /* FORM */
 
 .adjust-stock-card label {
   display: block;
-  margin: 14px 0 7px;
+  margin: 15px 0 8px;
   color: #34443b;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
 }
 
 .adjustment-buttons {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 6px;
+  gap: 8px;
 }
 
 .adjustment-buttons button {
-  height: 35px;
-  padding: 0 5px;
+  height: 38px;
+  padding: 0 6px;
   border: 1px solid #dce4de;
   border-radius: 5px;
   background: #fff;
   color: #52645a;
   font-family: inherit;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s ease;
@@ -810,20 +812,20 @@
 .adjust-stock-card select,
 .adjust-stock-card textarea {
   width: 100%;
-  padding: 9px 10px;
+  padding: 10px 12px;
   border: 1px solid #d6ded8;
   border-radius: 5px;
   outline: none;
   background: #fff;
   color: #34443b;
   font-family: inherit;
-  font-size: 12px;
+  font-size: 14px;
   box-sizing: border-box;
 }
 
 .adjust-stock-card input,
 .adjust-stock-card select {
-  height: 38px;
+  height: 42px;
 }
 
 .adjust-stock-card input:focus,
@@ -833,7 +835,7 @@
 }
 
 .adjust-stock-card textarea {
-  min-height: 85px;
+  min-height: 92px;
   resize: vertical;
 }
 
@@ -846,15 +848,15 @@
 
 .confirm-stock-button {
   width: 100%;
-  min-height: 40px;
-  padding: 0 12px;
-  margin-top: 19px;
+  min-height: 44px;
+  padding: 0 14px;
+  margin-top: 20px;
   border: 1px solid #003b2f;
   border-radius: 6px;
   background: #003b2f;
   color: #fff;
   font-family: inherit;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   cursor: pointer;
   transition: background 0.2s ease;
@@ -882,29 +884,29 @@
 }
 
 .select-product-message > div {
-  width: 55px;
-  height: 55px;
+  width: 58px;
+  height: 58px;
   margin-bottom: 14px;
   display: flex;
   align-items: center;
   justify-content: center;
   border-radius: 50%;
   background: #edf4ee;
-  font-size: 24px;
+  font-size: 25px;
 }
 
 .select-product-message h3 {
   margin: 0 0 8px;
   color: #30443a;
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 600;
 }
 
 .select-product-message p {
-  max-width: 200px;
+  max-width: 220px;
   margin: 0;
   color: #818a83;
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.6;
 }
 
@@ -912,7 +914,25 @@
    RESPONSIVE
 ======================================== */
 
-@media (max-width: 1100px) {
+@media (max-width: 1440px) {
+  .inventory-content {
+    padding: 28px 26px;
+  }
+
+  .inventory-main {
+    grid-template-columns: minmax(0, 1fr) 310px;
+  }
+
+  .inventory-search-area {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .inventory-search {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 1180px) {
   .inventory-content {
     padding: 25px 22px;
   }
@@ -932,6 +952,7 @@
 
 @media (max-width: 800px) {
   .inventory-content {
+    width: 100%;
     margin-left: 0;
     padding: 22px 16px;
   }
