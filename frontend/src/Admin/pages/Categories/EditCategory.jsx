@@ -4,7 +4,9 @@ import AdminNavbar from "../../components/AdminNavbar/AdminNavbar";
 import Sidebar from "../../components/Sidebar/Sidebar";
 import { getCategory, updateCategory } from "../../services/categoryService";
 import "./CategoryForm.css";
-
+const API_BASE_URL = (
+  import.meta.env.VITE_API_URL || "http://localhost:5000/api"
+).replace(/\/api\/?$/, "");
 const EditCategory = () => {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -235,7 +237,15 @@ const EditCategory = () => {
 
               {previewImage && (
                 <div className="category-image-preview">
-                  <img src={previewImage} alt="Category preview" />
+                  <img
+                    src={
+                      previewImage.startsWith("blob:") ||
+                      previewImage.startsWith("http")
+                        ? previewImage
+                        : `${API_BASE_URL}${previewImage}`
+                    }
+                    alt="Category preview"
+                  />
                 </div>
               )}
             </div>

@@ -7,7 +7,9 @@ import DeleteModal from "../../components/DeleteModal/DeleteModal";
 import { getCategories, deleteCategory } from "../../services/categoryService";
 
 import "./Categories.css";
-
+const API_BASE_URL = (
+  import.meta.env.VITE_API_URL || "http://localhost:5000/api"
+).replace(/\/api\/?$/, "");
 const Categories = () => {
   const navigate = useNavigate();
   const [search, setSearch] = useState("");
@@ -41,6 +43,7 @@ const Categories = () => {
       });
 
       setCategories(response.categories || []);
+      console.log("Category image data:", response.categories);
 
       setPagination(
         response.pagination || {
@@ -175,7 +178,11 @@ const Categories = () => {
                           <div className="category-icon">
                             {category.coverImage ? (
                               <img
-                                src={category.coverImage}
+                                src={
+                                  category.coverImage.startsWith("http")
+                                    ? category.coverImage
+                                    : `${API_BASE_URL}${category.coverImage}`
+                                }
                                 alt={category.name}
                               />
                             ) : (

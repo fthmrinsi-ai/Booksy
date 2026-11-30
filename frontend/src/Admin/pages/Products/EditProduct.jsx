@@ -5,7 +5,12 @@ import Sidebar from "../../components/Sidebar/Sidebar";
 import ImageCropper from "../../components/ImageCropper/ImageCropper";
 import { getCroppedImg } from "../../utils/cropImage";
 import { getProduct, updateProduct } from "../../services/productService";
+import { getCategories } from "../../services/categoryService";
 import "./ProductForm.css";
+
+const API_BASE_URL = (
+  import.meta.env.VITE_API_URL || "http://localhost:5000/api"
+).replace(/\/api\/?$/, "");
 
 const EditProduct = () => {
   const { id } = useParams();
@@ -14,7 +19,7 @@ const EditProduct = () => {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
-
+  const [categories, setCategories] = useState([]);
   const [formData, setFormData] = useState({
     title: "",
     author: "",
@@ -42,7 +47,12 @@ const EditProduct = () => {
         setError("");
 
         const response = await getProduct(id);
+        const categoryResponse = await getCategories({
+          page: 1,
+          limit: 100,
+        });
 
+        setCategories(categoryResponse.categories || []);
         const product = response.product;
 
         if (!product) {
@@ -326,10 +336,12 @@ const EditProduct = () => {
                 required
               >
                 <option value="">Select a category</option>
-                <option value="Fiction">Fiction</option>
-                <option value="Children">Children</option>
-                <option value="Horror">Horror</option>
-                <option value="Poetry">Poetry</option>
+
+                {categories.map((category) => (
+                  <option key={category._id} value={category.name}>
+                    {category.name}
+                  </option>
+                ))}
               </select>
             </section>
 
@@ -359,8 +371,14 @@ const EditProduct = () => {
                       className="existing-image-item"
                       key={`${image}-${index}`}
                     >
-                      <img src={image} alt={`Product ${index + 1}`} />
-
+                      <img
+                        src={
+                          image.startsWith("http")
+                            ? image
+                            : `${API_BASE_URL}${image}`
+                        }
+                        alt={`Product ${index + 1}`}
+                      />
                       <div className="image-remove-overlay">
                         <button
                           type="button"
@@ -381,8 +399,12 @@ const EditProduct = () => {
                   {croppedImages.map((image, index) => (
                     <div className="cropped-image-item" key={image.previewUrl}>
                       <img
-                        src={image.previewUrl}
-                        alt={`New image ${index + 1}`}
+                        src={
+                          image.startsWith("http")
+                            ? image
+                            : `${API_BASE_URL}${image}`
+                        }
+                        alt={`Product ${index + 1}`}
                       />
 
                       <div className="image-remove-overlay">
