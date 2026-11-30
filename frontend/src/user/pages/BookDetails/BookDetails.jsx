@@ -64,8 +64,6 @@ const getOriginalPrice = (product) => {
     return explicitOriginalPrice;
   }
 
-  // If the database stores a discount percentage but not MRP,
-  // calculate the implied original price from the selling price.
   const storedDiscount = Number(product?.discount || 0);
 
   if (storedDiscount > 0 && storedDiscount < 100 && sellingPrice > 0) {
@@ -107,7 +105,6 @@ const BookDetails = () => {
   const [reviewSuccess, setReviewSuccess] = useState("");
   const [descriptionExpanded, setDescriptionExpanded] = useState(false);
 
-  // LOAD BOOK DETAILS
   useEffect(() => {
     let cancelled = false;
 
@@ -188,7 +185,6 @@ const BookDetails = () => {
     };
   }, [id]);
 
-  // LOAD RELATED BOOKS
   useEffect(() => {
     let cancelled = false;
 
@@ -251,7 +247,6 @@ const BookDetails = () => {
     };
   }, [book, id]);
 
-  // LOAD REVIEWS
   const loadReviews = async () => {
     try {
       const response = await axios.get(
@@ -278,7 +273,6 @@ const BookDetails = () => {
     }
   }, [id]);
 
-  // WISHLIST STATUS
   useEffect(() => {
     if (!book?.id) return;
 
@@ -301,7 +295,7 @@ const BookDetails = () => {
   const discount = getDiscountPercentage(originalPrice, sellingPrice);
   const stock = book?.stock ?? 0;
   const isAvailable = Boolean(book?.isAvailable && stock > 0);
-  const maxOrderQuantity = Math.min(stock, 5);
+  const maxOrderQuantity = Math.min(stock, 20);
 
   const increaseQuantity = () => {
     setQuantity((current) => Math.min(current + 1, maxOrderQuantity));
@@ -310,7 +304,6 @@ const BookDetails = () => {
     setQuantity((current) => Math.max(current - 1, 1));
   };
 
-  // ADD TO CART
   const handleAddToCart = () => {
     if (!book || !isAvailable) return;
 
@@ -372,7 +365,6 @@ const BookDetails = () => {
     }
   };
 
-  // BUY NOW
   const handleBuyNow = () => {
     if (!book || !isAvailable) return;
     if (quantity > 5 || quantity > stock) {
@@ -401,7 +393,6 @@ const BookDetails = () => {
     });
   };
 
-  // WISHLIST
   const handleToggleWishlist = () => {
     if (!book) return;
 
@@ -433,7 +424,6 @@ const BookDetails = () => {
     }
   };
 
-  // SUBMIT REVIEW
   const handleSubmitReview = async () => {
     setReviewError("");
     setReviewSuccess("");
