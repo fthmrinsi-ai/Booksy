@@ -148,7 +148,6 @@ const AddProduct = () => {
 
     setError("");
 
-    /
     if (croppedImages.length < 3) {
       setError("Please add at least 3 images.");
       return;
@@ -181,8 +180,6 @@ const AddProduct = () => {
     }
   };
 
-  
-
   return (
     <div className="admin-layout">
       <Sidebar />
@@ -191,8 +188,6 @@ const AddProduct = () => {
         <AdminNavbar />
 
         <div className="product-page">
-        
-
           <div className="product-page-header">
             <div>
               <h1>Add New Product</h1>
@@ -212,8 +207,6 @@ const AddProduct = () => {
           {error && <div className="product-error">{error}</div>}
 
           <form className="product-form" onSubmit={handleSubmit}>
-            
-
             <section className="product-card">
               <h2>Basic Info</h2>
 
@@ -269,8 +262,6 @@ const AddProduct = () => {
               </select>
             </section>
 
-       
-
             <section className="product-card">
               <h2>Description</h2>
 
@@ -286,11 +277,9 @@ const AddProduct = () => {
               />
             </section>
 
-           
             <section className="product-card">
               <h2>Media</h2>
 
-             
               {croppedImages.length > 0 && (
                 <div className="cropped-images">
                   {croppedImages.map((image, index) => (
@@ -299,8 +288,6 @@ const AddProduct = () => {
                         src={image.previewUrl}
                         alt={`Product ${index + 1}`}
                       />
-
-                    
 
                       <div className="image-remove-overlay">
                         <button
@@ -316,7 +303,6 @@ const AddProduct = () => {
                 </div>
               )}
 
-              
               {croppedImages.length < 10 && (
                 <label className="upload-box">
                   <input
@@ -340,7 +326,6 @@ const AddProduct = () => {
               </p>
             </section>
 
-           
             <section className="product-card">
               <h2>Pricing & Inventory</h2>
 
@@ -378,7 +363,6 @@ const AddProduct = () => {
               />
             </section>
 
-          
             <section className="product-card">
               <h2>Additional Details</h2>
 
@@ -433,7 +417,6 @@ const AddProduct = () => {
               />
             </section>
 
-
             <div className="product-submit-row">
               <button
                 type="button"
@@ -451,7 +434,6 @@ const AddProduct = () => {
         </div>
       </div>
 
-    
       {cropImage && (
         <ImageCropper
           image={cropImage.url}
