@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import PhoneInput from "react-phone-number-input";
 import { isValidPhoneNumber } from "libphonenumber-js";
 import "react-phone-number-input/style.css";
-import { countryRegionData } from "country-region-data";
+import countryRegionData from "country-region-data";
 import {
   MapPin,
   Plus,
