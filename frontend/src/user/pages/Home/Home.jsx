@@ -124,13 +124,24 @@ const Home = () => {
   const API_ORIGIN = (
     import.meta.env.VITE_API_URL || "http://localhost:5000/api"
   ).replace(/\/api\/?$/, "");
-
   const getImage = (book) => {
     const image = book.images?.[0] || book.image;
 
     if (!image) return "";
 
-    if (image.startsWith("http")) return image;
+    if (
+      image.startsWith("http://localhost:5000") ||
+      image.startsWith("http://127.0.0.1:5000")
+    ) {
+      return image.replace(
+        /^http:\/\/(localhost|127\.0\.0\.1):5000/,
+        API_ORIGIN,
+      );
+    }
+
+    if (image.startsWith("http://") || image.startsWith("https://")) {
+      return image;
+    }
 
     return `${API_ORIGIN}${image.startsWith("/") ? "" : "/"}${image}`;
   };

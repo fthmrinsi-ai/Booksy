@@ -26,11 +26,24 @@ import "./BookDetails.css";
 const API_BASE_URL = (
   import.meta.env.VITE_API_URL || "http://localhost:5000/api"
 ).replace(/\/api\/?$/, "");
+
 const getImageUrl = (image) => {
-  if (!image) return;
+  if (!image) return "";
+
+  if (
+    image.startsWith("http://localhost:5000") ||
+    image.startsWith("http://127.0.0.1:5000")
+  ) {
+    return image.replace(
+      /^http:\/\/(localhost|127\.0\.0\.1):5000/,
+      API_BASE_URL,
+    );
+  }
+
   if (image.startsWith("http://") || image.startsWith("https://")) {
     return image;
   }
+
   return `${API_BASE_URL}${image.startsWith("/") ? "" : "/"}${image}`;
 };
 
