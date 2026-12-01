@@ -1,5 +1,5 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import AuthLayout from "../../components/AuthLayout/AuthLayout";
 import { resetPassword } from "../../services/authService";
 import "./auth.css";
@@ -13,18 +13,21 @@ const ResetPassword = () => {
 
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
-
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-
   const [error, setError] = useState("");
+
+  // Check reset session when the page loads
+  useEffect(() => {
+    if (!email || !otp) {
+      navigate("/forgot-password", { replace: true });
+    }
+  }, [email, otp, navigate]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-
     setError("");
 
-    // Strong password validation
     const strongPassword =
       /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
 
@@ -67,17 +70,14 @@ const ResetPassword = () => {
       quote="It is never too late to be what you might have been."
       author="GEORGE ELIOT"
     >
-      {/* ERROR */}
       {error && <div className="auth-error">{error}</div>}
 
       <div className="auth-heading reset-heading">
         <h2>Set new password</h2>
-
         <p>Your new password must be different from previous passwords.</p>
       </div>
 
       <form onSubmit={handleSubmit}>
-        {/* NEW PASSWORD */}
         <div className="form-group">
           <label>NEW PASSWORD</label>
 
@@ -105,39 +105,28 @@ const ResetPassword = () => {
           </div>
         </div>
 
-        {/* SECURITY CRITERIA */}
         <div className="security-box">
           <strong>SECURITY CRITERIA</strong>
 
           <div className="criteria-grid">
             <span>
-              <b>✓</b>
-              At least 8 characters
+              <b>✓</b> At least 8 characters
             </span>
-
             <span>
-              <b>✓</b>
-              One uppercase letter
+              <b>✓</b> One uppercase letter
             </span>
-
             <span>
-              <b>✓</b>
-              One lowercase letter
+              <b>✓</b> One lowercase letter
             </span>
-
             <span>
-              <b>✓</b>
-              One number
+              <b>✓</b> One number
             </span>
-
             <span>
-              <b>✓</b>
-              One special character
+              <b>✓</b> One special character
             </span>
           </div>
         </div>
 
-        {/* CONFIRM PASSWORD */}
         <div className="form-group">
           <label>CONFIRM NEW PASSWORD</label>
 

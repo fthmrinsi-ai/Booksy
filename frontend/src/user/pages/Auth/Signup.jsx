@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import AuthLayout from "../../components/AuthLayout/AuthLayout";
 import { signupUser, googleLoginUser } from "../../services/authService";
 import { GoogleLogin } from "@react-oauth/google";
@@ -8,19 +8,19 @@ import "./auth.css";
 
 const Signup = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
 
+  const referralIdFromURL = searchParams.get("referralId") || "";
   const [showPassword, setShowPassword] = useState(false);
   const [passwordError, setPasswordError] = useState("");
   const [showConfirm, setShowConfirm] = useState(false);
-
   const [formData, setFormData] = useState({
     fullName: "",
     email: "",
     password: "",
     confirmPassword: "",
-    referralId: "",
+    referralId: referralIdFromURL.toUpperCase(),
   });
-
   const handleChange = (e) => {
     setFormData({
       ...formData,

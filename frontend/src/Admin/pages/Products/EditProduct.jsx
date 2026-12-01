@@ -371,7 +371,6 @@ const EditProduct = () => {
                 name="title"
                 value={formData.title}
                 onChange={handleChange}
-                required
               />
               {fieldErrors.title && (
                 <small className="field-error">{fieldErrors.title}</small>
@@ -386,7 +385,6 @@ const EditProduct = () => {
                     name="author"
                     value={formData.author}
                     onChange={handleChange}
-                    required
                   />
                   {fieldErrors.author && (
                     <small className="field-error">{fieldErrors.author}</small>
@@ -401,7 +399,6 @@ const EditProduct = () => {
                     name="isbn"
                     value={formData.isbn}
                     onChange={handleChange}
-                    required
                   />
                   {fieldErrors.isbn && (
                     <small className="field-error">{fieldErrors.isbn}</small>
@@ -415,7 +412,6 @@ const EditProduct = () => {
                 name="category"
                 value={formData.category}
                 onChange={handleChange}
-                required
               >
                 {fieldErrors.category && (
                   <small className="field-error">{fieldErrors.category}</small>
@@ -441,7 +437,6 @@ const EditProduct = () => {
                 value={formData.description}
                 onChange={handleChange}
                 rows="7"
-                required
               />
               {fieldErrors.description && (
                 <small className="field-error">{fieldErrors.description}</small>
@@ -546,7 +541,6 @@ const EditProduct = () => {
                 value={formData.price}
                 onChange={handleChange}
                 min="0"
-                required
               />
               {fieldErrors.price && (
                 <small className="field-error">{fieldErrors.price}</small>
@@ -574,7 +568,6 @@ const EditProduct = () => {
                 value={formData.stockQuantity}
                 onChange={handleChange}
                 min="0"
-                required
               />
               {fieldErrors.stockQuantity && (
                 <small className="field-error">

@@ -5,6 +5,8 @@ const generateOTP = require("../../utils/generateOTP");
 const sendEmail = require("../../services/emailService");
 const { OAuth2Client } = require("google-auth-library");
 const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
+const generateReferralCode = require("../../utils/generateReferralCode");
+
 const signup = async (req, res) => {
   try {
     const { name, email, password, referralId } = req.body;
@@ -15,6 +17,7 @@ const signup = async (req, res) => {
         message: "All fields are required",
       });
     }
+
     const normalizedEmail = email.trim().toLowerCase();
 
     const existingUser = await User.findOne({
@@ -28,34 +31,45 @@ const signup = async (req, res) => {
       });
     }
 
-    const hashedPassword = await bcrypt.hash(password, 10);
+    let referredBy = null;
 
-    // Generate OTP
+    if (referralId && referralId.trim()) {
+      const referrer = await User.findOne({
+        referralCode: referralId.trim().toUpperCase(),
+      });
+
+      if (!referrer) {
+        return res.status(400).json({
+          success: false,
+          message: "Invalid referral code",
+        });
+      }
+
+      referredBy = referrer._id;
+    }
+
+    const ownReferralCode = await generateReferralCode();
+
+    const hashedPassword = await bcrypt.hash(password, 10);
     const otp = generateOTP();
 
-    console.log("Generated OTP:", otp);
-    console.log("Sending OTP to:", email);
-
-    // Create user
     const user = await User.create({
       name,
       email: normalizedEmail,
       password: hashedPassword,
-      referralId: referralId || null,
+      referralCode: ownReferralCode,
+      referredBy,
 
       isEmailVerified: false,
       verificationOTP: otp,
       verificationOTPExpires: new Date(Date.now() + 10 * 60 * 1000),
     });
 
-    // Send verification email
     await sendEmail(
-      email,
+      normalizedEmail,
       "Booksy Email Verification",
       `Your Booksy verification OTP is ${otp}. It will expire in 10 minutes.`,
     );
-
-    console.log("Email sent successfully");
 
     res.status(201).json({
       success: true,
@@ -184,6 +198,9 @@ const login = async (req, res) => {
     user.isActive = true;
     user.lastLogin = new Date();
 
+    if (!user.referralCode) {
+      user.referralCode = await generateReferralCode();
+    }
     await user.save();
 
     const token = generateToken(user._id, "user", user.tokenVersion);
@@ -237,15 +254,12 @@ const googleLogin = async (req, res) => {
       });
     }
 
-    // Find account using Google ID first
     let user = await User.findOne({ googleId });
 
-    // If not found, check whether this email already exists
     if (!user) {
       user = await User.findOne({ email });
 
       if (user) {
-        // Don't link a different Google account automatically
         if (user.googleId && user.googleId !== googleId) {
           return res.status(409).json({
             success: false,
@@ -253,7 +267,6 @@ const googleLogin = async (req, res) => {
           });
         }
 
-        // Link Google to the existing email account
         user.googleId = googleId;
         user.isEmailVerified = true;
 
@@ -265,34 +278,32 @@ const googleLogin = async (req, res) => {
         user.verificationOTPExpires = null;
       }
     }
-
-    // Create a new Google user if no account exists
     if (!user) {
       user = await User.create({
         name,
         email,
         googleId,
         profileImage,
+        referralCode: await generateReferralCode(),
         isEmailVerified: true,
         isActive: true,
         lastLogin: new Date(),
       });
     }
-
-    // Blocked account check
     if (user.isBlocked) {
       return res.status(403).json({
         success: false,
         message: "Your account has been blocked. Please contact support.",
       });
     }
-
     user.isActive = true;
     user.lastLogin = new Date();
 
-    await user.save();
+    if (!user.referralCode) {
+      user.referralCode = await generateReferralCode();
+    }
 
-    // Generate normal Booksy JWT
+    await user.save();
     const token = generateToken(user._id, "user", user.tokenVersion);
 
     return res.status(200).json({

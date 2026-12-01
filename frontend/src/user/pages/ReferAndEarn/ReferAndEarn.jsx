@@ -51,9 +51,7 @@ const ReferAndEarn = () => {
 
     loadProfile();
   }, []);
-
-  const referralCode = user?.referralId || "";
-
+  const referralCode = user?.referralCode || "";
   const referralLink = referralCode
     ? `${window.location.origin}/signup?referralId=${encodeURIComponent(
         referralCode,

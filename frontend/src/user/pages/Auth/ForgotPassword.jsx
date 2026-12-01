@@ -18,16 +18,13 @@ const ForgotPassword = () => {
       const response = await forgotPassword(email);
 
       if (response.success) {
-        navigate(
-          "/verify-otp",
-          { replace: true },
-          {
-            state: {
-              email,
-              fromForgotPassword: true,
-            },
+        navigate("/verify-otp", {
+          replace: true,
+          state: {
+            email: email.trim().toLowerCase(),
+            fromForgotPassword: true,
           },
-        );
+        });
       }
     } catch (error) {
       console.log("Forgot password error:", error.response?.data);

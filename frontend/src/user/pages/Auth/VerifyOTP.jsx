@@ -24,7 +24,6 @@ const VerifyOTP = () => {
     const interval = setInterval(() => {
       setTimer((prev) => prev - 1);
     }, 1000);
-
     return () => clearInterval(interval);
   }, [timer]);
 
@@ -64,16 +63,13 @@ const VerifyOTP = () => {
       const response = await verifyResetOTP(email, enteredCode);
 
       if (response.success) {
-        navigate(
-          "/reset-password",
-          { replace: true },
-          {
-            state: {
-              email,
-              otp: enteredCode,
-            },
+        navigate("/reset-password", {
+          replace: true,
+          state: {
+            email,
+            otp: enteredCode,
           },
-        );
+        });
       }
     } catch (error) {
       console.error("OTP verification error:", error);

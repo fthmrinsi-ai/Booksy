@@ -1,22 +1,37 @@
 const User = require("../../models/User");
 const generateOTP = require("../../utils/generateOTP");
 const sendEmail = require("../../services/emailService");
+const generateReferralCode = require("../../utils/generateReferralCode");
 
 const getProfile = async (req, res) => {
   try {
+    const user = await User.findById(req.user._id);
+
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: "User not found",
+      });
+    }
+    if (!user.referralCode) {
+      user.referralCode = await generateReferralCode();
+      await user.save();
+    }
+
     res.json({
       success: true,
       user: {
-        id: req.user._id,
-        name: req.user.name,
-        email: req.user.email,
-        contact: req.user.contact,
-        address: req.user.address,
-        city: req.user.city,
-        state: req.user.state,
-        zip: req.user.zip,
-        country: req.user.country,
-        profileImage: req.user.profileImage,
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        contact: user.contact,
+        address: user.address,
+        city: user.city,
+        state: user.state,
+        zip: user.zip,
+        country: user.country,
+        profileImage: user.profileImage,
+        referralCode: user.referralCode,
       },
     });
   } catch (error) {
@@ -28,7 +43,6 @@ const getProfile = async (req, res) => {
     });
   }
 };
-
 const updateProfile = async (req, res) => {
   try {
     const { name, contact, address, city, state, zip, country, profileImage } =

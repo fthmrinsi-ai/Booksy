@@ -285,7 +285,6 @@ const AddProduct = () => {
                 value={formData.title}
                 onChange={handleChange}
                 placeholder="e.g. The Silent Spring"
-                required
               />
               {fieldErrors.title && (
                 <small className="field-error">{fieldErrors.title}</small>
@@ -300,7 +299,6 @@ const AddProduct = () => {
                     value={formData.author}
                     onChange={handleChange}
                     placeholder="e.g. Rachel Carson"
-                    required
                   />
                   {fieldErrors.author && (
                     <small className="field-error">{fieldErrors.author}</small>
@@ -315,7 +313,6 @@ const AddProduct = () => {
                     value={formData.isbn}
                     onChange={handleChange}
                     placeholder="978-X-XXXX-XXXX-X"
-                    required
                   />
                   {fieldErrors.isbn && (
                     <small className="field-error">{fieldErrors.isbn}</small>
@@ -353,7 +350,6 @@ const AddProduct = () => {
                 onChange={handleChange}
                 placeholder="Write a brief description of the book..."
                 rows="7"
-                required
               />
               {fieldErrors.description && (
                 <small className="field-error">{fieldErrors.description}</small>
@@ -418,7 +414,6 @@ const AddProduct = () => {
                 value={formData.price}
                 onChange={handleChange}
                 min="0"
-                required
               />
               {fieldErrors.price && (
                 <small className="field-error">{fieldErrors.price}</small>
@@ -446,7 +441,6 @@ const AddProduct = () => {
                 value={formData.stockQuantity}
                 onChange={handleChange}
                 min="0"
-                required
               />
               {fieldErrors.stockQuantity && (
                 <small className="field-error">

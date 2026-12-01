@@ -48,8 +48,18 @@ const verifyResetOTP = async (req, res) => {
   try {
     const { email, otp } = req.body;
 
-    const user = await User.findOne({ email });
+    const normalizedEmail = email?.trim().toLowerCase();
 
+    if (!normalizedEmail || !otp) {
+      return res.status(400).json({
+        success: false,
+        message: "Email and OTP are required",
+      });
+    }
+
+    const user = await User.findOne({
+      email: normalizedEmail,
+    });
     if (!user) {
       return res.status(404).json({
         success: false,

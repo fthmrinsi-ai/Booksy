@@ -113,7 +113,19 @@ const userSchema = new mongoose.Schema(
       type: String,
       default: null,
     },
+    referralCode: {
+      type: String,
+      unique: true,
+      sparse: true,
+      trim: true,
+      uppercase: true,
+    },
 
+    referredBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      default: null,
+    },
     verificationOTPExpires: {
       type: Date,
       default: null,

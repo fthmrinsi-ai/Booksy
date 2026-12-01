@@ -1,6 +1,5 @@
 import api from "./api";
 
-// Signup
 export const signupUser = async (userData) => {
   const response = await api.post("/user/auth/signup", userData);
   return response.data;
@@ -15,7 +14,6 @@ export const verifyEmail = async (email, otp) => {
   return response.data;
 };
 
-// Google Login
 export const googleLoginUser = async (credential) => {
   const response = await api.post("/user/auth/google", {
     credential,
@@ -24,13 +22,11 @@ export const googleLoginUser = async (credential) => {
   return response.data;
 };
 
-// Login
 export const loginUser = async (loginData) => {
   const response = await api.post("/user/auth/login", loginData);
   return response.data;
 };
 
-// Logout
 export const logoutUser = async () => {
   const response = await api.post("/user/auth/logout");
   return response.data;
