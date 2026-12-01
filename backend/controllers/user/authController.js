@@ -35,11 +35,23 @@ const signup = async (req, res) => {
     if (referralId && referralId.trim()) {
       const enteredCode = referralId.trim().toUpperCase();
 
+      console.log("========== REFERRAL DEBUG ==========");
+      console.log("Entered code:", enteredCode);
+
       const referrer = await User.findOne({
         $or: [{ referralCode: enteredCode }, { referralId: enteredCode }],
       });
 
+      console.log("Found referrer:", referrer);
+
       if (!referrer) {
+        const allUsers = await User.find(
+          {},
+          { name: 1, referralId: 1, referralCode: 1 },
+        );
+
+        console.log("Existing referral records:", allUsers);
+
         return res.status(400).json({
           success: false,
           message: "Invalid referral code",
