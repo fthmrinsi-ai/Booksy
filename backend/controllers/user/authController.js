@@ -30,12 +30,13 @@ const signup = async (req, res) => {
         message: "Email already registered",
       });
     }
-
     let referredBy = null;
 
     if (referralId && referralId.trim()) {
+      const enteredCode = referralId.trim().toUpperCase();
+
       const referrer = await User.findOne({
-        referralCode: referralId.trim().toUpperCase(),
+        $or: [{ referralCode: enteredCode }, { referralId: enteredCode }],
       });
 
       if (!referrer) {
@@ -47,7 +48,6 @@ const signup = async (req, res) => {
 
       referredBy = referrer._id;
     }
-
     const ownReferralCode = await generateReferralCode();
 
     const hashedPassword = await bcrypt.hash(password, 10);
